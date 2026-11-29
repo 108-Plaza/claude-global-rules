@@ -122,6 +122,12 @@ Owner of a ticket ⇒ its `> dispatched-by:` line · holder/status ⇒ a `/v1/sn
 - 📌 **Make the fact the subject; cite tickets as source** (owner 2026-09-23 · skill `ticket-writing` § 📌): "X has no answer yet (see #N)", never "waiting on #N". Negative statements carry scope (what, how many, which sha). Test: still true if the ticket closes tomorrow?
 - 🧭 **Every decision carries its reason** (owner 2026-11-18 *"ต้องมีเหตุผล"*): owner decides ⇒ write decision + owner's words + reason checked against code/logs in the repo's `docs/design/…` (memory alone doesn't count). Before re-proposing something decided, read its reason; a request with no reason ⇒ infer it and check it against the code first.
 
+## 🧹 One way per job — delete the unused way (owner 2026-11-29)
+*"ให้ยึดทางเดียว ทางใดทางหนึ่ง แล้วให้ลบทางที่ไม่ได้ใช้ออกให้หมด"* · *"source ควรเหลือเท่าที่ใช้งานจริงห้ามเผื่อไว้"*. Two ways doing one job make the source unreadable and leave no standard.
+- A new way lands ⇒ the old way, its fallback, tests, data files and docs are deleted **in the same PR**.
+- No skeletons, `allow(dead_code)` holds, stubs or config kept "for a later ticket" — that ticket adds what it needs when it runs.
+- Reviewer: a PR that adds a second way, or keeps the old one, is **FAIL**.
+
 ## 🌱 Fix the root cause, not the symptom → skill `ticket-writing` § 🌱
 Owner 2026-09-11 *"ให้แก้ที่ต้นเหตุของปัญหา อย่ามาแก้ที่ปลายทาง"*. Ask: where is the wrong value created · can the symptom return after the fix · other symptom sites?
 Signs of symptom-fixing: same fix twice · readers tolerating bad values · raised thresholds · retry/sleep/timeout · skip/`#[ignore]` · hand-cleaning data while the creator runs · editing generated files.
