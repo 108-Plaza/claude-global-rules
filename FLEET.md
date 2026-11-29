@@ -145,6 +145,7 @@ Owner, 2026-11-29 ~09:3x ICT, in the 168pay controller session `claude/6f8a82b0`
 - **Trigger:** an agy pane shows `Individual quota reached … Resets in <n>h` (agy `/usage` names the account; `GET /v1/workers` carries `account`).
 - **Do:** each lane's controller moves its tickets leased or pinned to that account's workers to a free MAI Code 2 worker (`copilot/studio-6..10` via `/v1/dispatch`), and pins nothing new on that account until the reset. The ticket gets a comment naming the account, the reset time and the new order.
 - **Measured 2026-11-29 09:3x ICT:** `xc.team.th` (Mac mini `gemini/mini-1..5`) is out until ~2026-12-04; `ibrowe108` (Studio) and `yutjan50` (Dell) show no quota error.
+- **`xc.team.th` is switched off** (owner 2026-11-29 ~09:4x ICT, same session: *"xc.team.th ปิดให้หมด"* · *"ย้ายไป MAI CODE 2"*): Mac mini tmux `agy-1..5` killed and LaunchAgent `com.108plaza.agy-sessions` disabled (undo: `launchctl enable gui/$(id -u)/com.108plaza.agy-sessions`, then `launchctl kickstart`). `tq-deliver` and `tq-presence` still run. Turning it back on is the owner's call.
 - **Unchanged:** never restart a session holding a lease; hard tickets still go to Claude.
 
 ### Argon priority: xchange first (owner 2026-11-04)
