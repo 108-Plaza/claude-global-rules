@@ -127,6 +127,7 @@ Owner of a ticket ⇒ its `> dispatched-by:` line · holder/status ⇒ a `/v1/sn
 - A new way lands ⇒ the old way, its fallback, tests, data files and docs are deleted **in the same PR**.
 - No skeletons, `allow(dead_code)` holds, stubs or config kept "for a later ticket" — that ticket adds what it needs when it runs.
 - Reviewer: a PR that adds a second way, or keeps the old one, is **FAIL**.
+- Sweeping existing junk (dead files, skeletons, copies that should reuse) → skill **`junk-sweep`** (owner 2026-12-04 *"ลบ โค้ด ที่ไม่จำเป็นออกให้หมด"*).
 
 ## 🌱 Fix the root cause, not the symptom → skill `ticket-writing` § 🌱
 Owner 2026-09-11 *"ให้แก้ที่ต้นเหตุของปัญหา อย่ามาแก้ที่ปลายทาง"*. Ask: where is the wrong value created · can the symptom return after the fix · other symptom sites?
