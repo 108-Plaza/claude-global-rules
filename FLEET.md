@@ -271,8 +271,8 @@ Re-measure: `flutter --version` on each machine; on Dell `ssh Dell-server 'bash 
 
 | Machine | Flutter | Where |
 |---|---|---|
-| MacBook | **3.50.1** stable | `~/develop/flutter`, the only copy (repo `CLAUDE.md` § Local traps) |
-| Mac Studio | **3.44.0** stable (measured 2026-12-06 20:03 ICT, `ssh macstudio 'zsh -lc "flutter --version"'`) | `~/develop/flutter`, the only copy. Upgrade to 3.50.1 in place (same copy, no second SDK) **after bo-standard wave 4 is done**. The owner said so on 2026-12-06 at 20:15 ICT: *"After wave 4"*. The reason is that the bo-standard workers run `flutter test` there, and an upgrade mid-wave breaks the runs in flight. The note-fe controller does the upgrade once the sub-controller reports on note-front-end-main#185 that the wave is merged and no run is going. Until then a Studio run sees none of the Flutter 3.47 deprecations (#915) |
+| MacBook | **3.50.1** stable (`ae9b586f34a`) | `~/develop/flutter`, the only copy (repo `CLAUDE.md` § Local traps) |
+| Mac Studio | **3.50.1** stable (Dart 3.14.0), commit `ae9b586f34a`, the same as the MacBook. Upgraded 2026-12-06 20:52 ICT after bo-standard wave 4, as the owner ordered (*"After wave 4"*), with `git reset --hard 3.50.1` in the SDK, then `flutter --version` to fetch the engine | `~/develop/flutter`, the only copy |
 | Dell | **3.50.1** stable (Dart 3.14.0) | `~/.local/bin/flutter` and `~/.local/bin/dart` are symlinks into a **GitHub runner tool cache**: `/data/actions-runners/actions-runner-org-ci-4/_work/_tool/flutter/stable-3.50.1-x64/flutter/bin/`. Until 2026-12-06 they pointed to `~/actions-runner-smart-farm-dev/_work/_tool/flutter/stable-3.44.0-x64` |
 | legion-utd-1 | 3.47.1 | `D:\flutter` (see § Machines that carry the rules) |
 
