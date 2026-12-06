@@ -271,7 +271,8 @@ Re-measure: `flutter --version` on each machine; on Dell `ssh Dell-server 'bash 
 
 | Machine | Flutter | Where |
 |---|---|---|
-| MacBook · Mac Studio | **3.50.1** stable | `~/develop/flutter`, the only copy (repo `CLAUDE.md` § Local traps) |
+| MacBook | **3.50.1** stable | `~/develop/flutter`, the only copy (repo `CLAUDE.md` § Local traps) |
+| Mac Studio | **3.44.0** stable (measured 2026-12-06 19:25 ICT, `ssh macstudio 'zsh -lc "flutter --version"'`) | `~/develop/flutter`, the only copy. Not yet upgraded: the bo-standard workers run `flutter test` there, so an upgrade needs a pause in that lane and the owner's word on when. Until then a Studio run sees none of the Flutter 3.47 deprecations (#915) |
 | Dell | **3.50.1** stable (Dart 3.14.0) | `~/.local/bin/flutter` and `~/.local/bin/dart` are symlinks into a **GitHub runner tool cache**: `/data/actions-runners/actions-runner-org-ci-4/_work/_tool/flutter/stable-3.50.1-x64/flutter/bin/`. Until 2026-12-06 they pointed to `~/actions-runner-smart-farm-dev/_work/_tool/flutter/stable-3.44.0-x64` |
 | legion-utd-1 | 3.47.1 | `D:\flutter` (see § Machines that carry the rules) |
 
