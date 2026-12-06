@@ -146,7 +146,7 @@ Source: `108-Plaza/108-ting-ecosystem-docs` → `INTERNATIONAL_STANDARDS.md` (ow
 S1 errors `{code, message, data}` ↔ RFC 9457 · S2 W3C `traceparent` · S3 OpenTelemetry log fields, `error.type` = `data.reason` · S4 OpenAPI 3.1 from writer code · S5 OWASP ASVS 5.0 L2 + API Top 10 in every review · S6 WCAG 2.2 AA · S7 SLOs per lane.
 
 ## 🔌 One connection standard → `API_CONNECTION_STANDARD.md` (same repo)
-One envelope `{code, message, data}`; non-2xx carries `data.reason`; branch only on `code` + `data.reason` · one channel per hop, relays pass answers through untouched · the writer owns the shape (cite `file:line`, never a ticket comment) · contract fixtures in the writer's `contracts/`, reader copies diffed in CI · client APIs move one lane at a time with apps in the same release.
+One envelope `{code, message, data}`; non-2xx carries `data.reason`; branch only on `code` + `data.reason` · one channel per hop, relays pass answers through untouched · the service serving a route owns its request body **and** its answers (cite `file:line`, never a ticket comment) · **one contract per wire**, in the writer's `contracts/` (OpenAPI 3.1 with examples once generated, fixtures until then); readers keep only a copy, diffed in CI, and test the bodies they send against it — no second set · client APIs move one lane at a time with apps in the same release.
 🔴 A breach is review **FAIL** and a queue strike (also for the reviewer who passed it), except a §7 transition PR naming its step and the ticket ending the old shape.
 
 ## ♻️ Interchangeable variants = one core + `dyn Trait`/generic → skill `ticket-writing` § ♻️
