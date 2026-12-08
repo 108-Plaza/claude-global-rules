@@ -73,6 +73,20 @@ Evidence: 2026-09-22 `108-agent-queue` had 5 `ready` tickets that could not be d
 (`src/lua/claim.lua` ×3 · `src/sync/run.rs` ×2 · `scripts/tq-autopilot.sh` ×2) · 2026-09-18 `park108` split three tickets by file but did not design the seams
 ⇒ the `BillFacts`/`Mode` contract had to be sent afterwards, and an unreviewed bank contract doc led the code to guess the response shape wrong (the bank answered 400)
 
+## 🤝 Writer and client build at the same time, each on the contract
+
+Owner 2026-12-08 (RPB bank `active` rpb#2119 and its Note 2 page note-front-end-main#1426): *"ไม่จำเป็นต้อง รอ active เลย"* · *"มีสัญญา เอกสารก็ทำงานได้ เลย"* · *"ไม่งั้นจะออกแบบเอกสารมาทำไม"* · *"เพราะ เรามี open api เป็น สัญญา แล้ว"* · *"โดยไม่จำเป็นต้อง รอ api ทำงานได้จริง"* · *"ต่างคนต่างทำตามสัญญา ที่มีใน api"* · *"ว่ามาตรฐานให้เป็นแบบนี้"* · *"ยึดสัญญาเป็นหลัก"*.
+
+**Why:** the design doc and the OpenAPI file exist so that both sides can be written without seeing each other. Holding the client `blocked` until the writer merges, deploys or "works for real" throws the contract away and runs two lanes one after the other. That cost a day on the ticket above.
+
+- The contract is the writer's: its design doc (route, body, status codes + `data.reason`, field names) and, once generated, `contracts/openapi/<service>.json` at a named sha (🔌 `API_CONNECTION_STANDARD.md`).
+- 🔴 Once the contract is fixed, **the client ticket goes `ready` at once**. Its body carries the contract, or a link to the OpenAPI file at a sha. The client copies it into `contracts/upstream/…` and builds and tests on fixtures made from it.
+- Never write `blocked by <writer PR>`, "after the API is deployed" or "after it works on staging" on a client ticket. Real `blocked` reasons are an open business rule, or a contract that is not fixed yet (then fix the contract first, not the code).
+- File locks still order tickets that touch the same files; the queue does that on its own.
+- The writer is tested against the same contract (its OpenAPI drift test). The client's copy is diffed in CI.
+- The real API is needed **only for the end-to-end test** after both sides merge. A mismatch found there is a contract bug: fix the contract first, then whichever side broke it.
+- Before posting a contract, check field names against the code's serde attributes (`rename_all` or none). On 2026-12-08 a contract comment said camelCase while `Bank` has no `rename_all`, so the wire is snake_case.
+
 ## 🧪 A ticket for an implementer = diagram + behaviour table + failing tests the ticket author writes first
 
 Owner's order 2026-10-03 *"Make it a rule too; it may help other agents as well"* (`17f69a1`) · applies to implementers of **every kind** (Gemini, or a Claude holding a ticket)

@@ -147,6 +147,7 @@ S1 errors `{code, message, data}` ↔ RFC 9457 · S2 W3C `traceparent` · S3 Ope
 
 ## 🔌 One connection standard → `API_CONNECTION_STANDARD.md` (same repo)
 One envelope `{code, message, data}`; non-2xx carries `data.reason`; branch only on `code` + `data.reason` · one channel per hop, relays pass answers through untouched · the service serving a route owns its request body **and** its answers (cite `file:line`, never a ticket comment) · **one contract per wire**, in the writer's `contracts/` (OpenAPI 3.1 with examples once generated, fixtures until then); readers keep only a copy, diffed in CI, and test the bodies they send against it — no second set · client APIs move one lane at a time with apps in the same release.
+🤝 **Both sides build at once on the contract** (owner 2026-12-08 *"ต่างคนต่างทำตามสัญญา ที่มีใน api"* · *"ว่ามาตรฐานให้เป็นแบบนี้"* · *"ยึดสัญญาเป็นหลัก"*): the contract leads. Once the writer's route, body and answers are fixed in its design doc / generated OpenAPI, the client ticket goes `ready` at once and builds and tests on fixtures from that contract — never `blocked` on the writer's PR merging or the API running. The real API is needed only for the end-to-end test → skill `ticket-writing` § 🤝.
 🔴 A breach is review **FAIL** and a queue strike (also for the reviewer who passed it), except a §7 transition PR naming its step and the ticket ending the old shape.
 
 ## ♻️ Interchangeable variants = one core + `dyn Trait`/generic → skill `ticket-writing` § ♻️
