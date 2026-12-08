@@ -159,17 +159,17 @@ Every CI run on a doc-only change is a runner taken away from code PRs waiting o
   - Its `api` job skipped correctly (37 s of work) but waited **5 min** for a Dell runner and still started a postgres container.
   - Meanwhile 6 code PRs with PASS sat waiting for the same runners.
 
-## 🖥 Tests run once, on the machine — PR CI does not run them again
+## 🖥 Tests run once, on the machine — CI runs no tests at all
 
-Owner 2026-12-08 (RPB note lane, claude/1b865044): *"ปัญหาอีก อย่าง ที่ทำให้ งานช้า ผมว่าควรตัด รันเทส ใน ci ออก"* · *"เพราะ มันรันที่เครื่องแล้ว ไม่จำเป้นต้องรัน ซ้ำซ้อนกัน อีก"* · *"ผมดูมานาน แล้ว มันไม่ได้ จำเป็น ต้องรัน ซ้ำๆ กัน เลย"* · *"ทำให้งาน ช้าแล้วกิน cpu โดยไม่ได้ อะไร เพิ่ม"* · *"ใช้กับทุก repo เลย ไม่ต้องแค่ RPB"* · *"CI ควรรัน นิดเดียวเท่าที่จำเป็น เพราะ เราเทสแล้วก่อน เอาขึ้น git"* · *"มันคือคอขวดที่เห็น ๆ แต่ไม่มีใคร เสนอตัดมันออก"*.
+Owner 2026-12-08 (RPB note lane, claude/1b865044): *"ปัญหาอีก อย่าง ที่ทำให้ งานช้า ผมว่าควรตัด รันเทส ใน ci ออก"* · *"เพราะ มันรันที่เครื่องแล้ว ไม่จำเป้นต้องรัน ซ้ำซ้อนกัน อีก"* · *"ผมดูมานาน แล้ว มันไม่ได้ จำเป็น ต้องรัน ซ้ำๆ กัน เลย"* · *"ทำให้งาน ช้าแล้วกิน cpu โดยไม่ได้ อะไร เพิ่ม"* · *"ใช้กับทุก repo เลย ไม่ต้องแค่ RPB"* · *"CI ควรรัน นิดเดียวเท่าที่จำเป็น เพราะ เราเทสแล้วก่อน เอาขึ้น git"* · *"มันคือคอขวดที่เห็น ๆ แต่ไม่มีใคร เสนอตัดมันออก"* · then *"ดังนั้นควร ตัด test ออกจาก ci ทั้งหมด"* · *"ทุก repos"*.
 
 **Why:** the same tests ran twice, once by the author and again in PR CI. RPB PR CI took 18–20 min a run (main 2026-12-07 08:34→08:52 UTC), every PR queued behind one `pr` group, and runner CPU went to a result already known.
 
-- **Pull request, push to main, merge group:** CI runs only the format check (seconds, no build). Lint (`clippy --all-targets` / `analyze` / `tsc`), tests and schema-drift checks run on the author's machine — the runners are the same fleet machines, so running them again there is the same run twice (owner: *"runner ก็รัน ที่เครื่อง dev อยู่เท่ากับ รัน ซ้ำ ๆ เรื่องเดิม ๆ"*). No build, no service containers on these events.
+- **Every CI event** (pull request, push, merge group, schedule, `feat/*` → main): CI runs only the format check (seconds, no build). Lint (`clippy --all-targets` / `analyze` / `tsc`), tests and schema-drift checks run on the author's machine — the runners are the same fleet machines, so running them again there is the same run twice (owner: *"runner ก็รัน ที่เครื่อง dev อยู่เท่ากับ รัน ซ้ำ ๆ เรื่องเดิม ๆ"*). No test step, no build for testing, no service containers, no nightly test schedule. Deploy workflows keep their image build but run no tests in it.
 - **The author runs the tests before marking the PR ready:** the affected set the repo's plan script picks (§ 🎯 part 1), with the same command the plan prints, on a build machine (skill `fleet-builds`). The PR body has a `## Tests run` block: fmt, lint and test commands, the machine, the head sha, and each exit code. A new push ⇒ re-run and update the block.
 - **The reviewer** checks the block names the current head and the plan's set. Missing, stale head, or a hand-picked subset ⇒ **FAIL**. The reviewer runs only the named tests it needs to prove something (skill `fleet-builds`), never the suite.
-- **The full suite still runs**: nightly on the default branch, and on the PR that lands `feat/*` → main (§ 🎯 part 3). A nightly red ⇒ a ticket the same morning, naming the merge that broke it.
-- **Each repo's controller** moves its own workflows to this; a required check that ran tests is replaced by the build check in branch protection in the same change (ask the owner for the protection edit).
+- **The full suite runs on a build machine, not in CI**: the sub-controller or merger runs it before opening the `feat/*` → main PR and puts it in that PR's `## Tests run` block (§ 🎯 part 3).
+- **Moving a repo:** delete the test jobs and steps (🧹 one way per job: no gated or commented-out copies). A job whose name is a required check keeps its name and runs the fmt check, so branch protection needs no edit.
 - Known cost, accepted by the owner: a wrong local run is no longer caught by CI. 2026-12-08 PR 2120: the author ran the reason-registry test in the wrong workspace and CI caught it. The `## Tests run` block and the reviewer's check are what stand in for CI now.
 
 ## 🎯 Tests run only what a change can affect · every test runner takes a filter
@@ -178,7 +178,7 @@ Owner's order 2026-10-20 (xchange, BE controller claude/a90ab16c) *"ตัวเ
 *"ระบบ เทส ควรมี การ filter ได้ มันจะได้ สะดวกต่อการรัน เทส"* · *"ใส่ไว้ในกฏกลาง เพื่อเป็น มาตรฐานการเทส ต่อไป"* · applies to **every repo, every language**
 
 **1. The scope follows the change.**
-- A CI run that tests computes the **affected set**: the packages whose files changed, plus every package that depends on them (reverse dependencies from `cargo metadata`, or the JS/Dart workspace graph).
+- A test run (on the author's machine) computes the **affected set**: the packages whose files changed, plus every package that depends on them (reverse dependencies from `cargo metadata`, or the JS/Dart workspace graph).
 - It tests only that set. A crate nothing touched runs no tests.
 - 🔴 **Unknown means everything.** An unreadable diff, a metadata failure, or a change to the workflow, toolchain, lockfile or shared test fixtures runs the full suite. A plan that guesses "nothing affected" hides breaks.
 - The plan is a script with its own self-test, not inline YAML.
@@ -186,10 +186,9 @@ Owner's order 2026-10-20 (xchange, BE controller claude/a90ab16c) *"ตัวเ
 **2. Every test entry point takes a filter, with the same shape locally and in CI.**
 - **By package:** `-p <crate>` · `--filter <pkg>` (pnpm) · the package directory (Flutter).
 - **By test name:** `cargo nextest run -E 'test(<name>)'` · `vitest run <path> -t <name>` · `flutter test --plain-name <name>` · `playwright test -g <name>`.
-- **A manual CI run** (`workflow_dispatch`) takes `packages` and `filter` inputs. Empty means the plan's default. Checking one change must not cost the whole suite.
-- **A re-run of a failed run** runs only the tests that failed (read the previous attempt's junit), never the whole set again.
+- **A re-run after a failure** runs only the tests that failed, never the whole set again.
 
-**3. The full suite still runs somewhere.** A nightly schedule, and the PR that lands a feature branch or batch on main, run everything. Scoping must never hide a break for more than a day.
+**3. The full suite still runs before a feature branch lands.** The sub-controller or merger runs everything on a build machine before the `feat/*` or batch → main PR (skill `lane-controllers`), not in CI (§ 🖥).
 
 **Check:** on a PR or push that touches one leaf crate, the test job names only that crate and its dependents. A dispatch with `filter=test(<one test>)` runs that test alone.
 A repo without part 1 or 2 ⇒ open a ticket in that repo. That is part of every controller's bottleneck survey (same as 📄 Doc-only).
