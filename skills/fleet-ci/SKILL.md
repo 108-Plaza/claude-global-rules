@@ -161,11 +161,11 @@ Every CI run on a doc-only change is a runner taken away from code PRs waiting o
 
 ## 🖥 Tests run once, on the machine — PR CI does not run them again
 
-Owner 2026-12-08 (RPB note lane, claude/1b865044): *"ปัญหาอีก อย่าง ที่ทำให้ งานช้า ผมว่าควรตัด รันเทส ใน ci ออก"* · *"เพราะ มันรันที่เครื่องแล้ว ไม่จำเป้นต้องรัน ซ้ำซ้อนกัน อีก"* · *"ผมดูมานาน แล้ว มันไม่ได้ จำเป็น ต้องรัน ซ้ำๆ กัน เลย"* · *"ทำให้งาน ช้าแล้วกิน cpu โดยไม่ได้ อะไร เพิ่ม"* · *"ใช้กับทุก repo เลย ไม่ต้องแค่ RPB"*.
+Owner 2026-12-08 (RPB note lane, claude/1b865044): *"ปัญหาอีก อย่าง ที่ทำให้ งานช้า ผมว่าควรตัด รันเทส ใน ci ออก"* · *"เพราะ มันรันที่เครื่องแล้ว ไม่จำเป้นต้องรัน ซ้ำซ้อนกัน อีก"* · *"ผมดูมานาน แล้ว มันไม่ได้ จำเป็น ต้องรัน ซ้ำๆ กัน เลย"* · *"ทำให้งาน ช้าแล้วกิน cpu โดยไม่ได้ อะไร เพิ่ม"* · *"ใช้กับทุก repo เลย ไม่ต้องแค่ RPB"* · *"CI ควรรัน นิดเดียวเท่าที่จำเป็น เพราะ เราเทสแล้วก่อน เอาขึ้น git"* · *"มันคือคอขวดที่เห็น ๆ แต่ไม่มีใคร เสนอตัดมันออก"*.
 
 **Why:** the same tests ran twice, once by the author and again in PR CI. RPB PR CI took 18–20 min a run (main 2026-12-07 08:34→08:52 UTC), every PR queued behind one `pr` group, and runner CPU went to a result already known.
 
-- **Pull request and push to a PR branch:** CI runs fmt, lint/clippy/analyze and build (compile tests without running them, e.g. `cargo test --no-run` / `nextest archive`) only. No test step, no DB/Redis service containers.
+- **Pull request, push to main, merge group:** CI runs only the little that is needed — fmt and lint (`clippy --all-targets` / `analyze` / `tsc`, which already type-check the tests). No test step, no separate compile-only step, no DB/Redis service containers unless a non-test check needs one (e.g. a schema-drift check).
 - **The author runs the tests before marking the PR ready:** the affected set the repo's plan script picks (§ 🎯 part 1), with the same command the plan prints, on a build machine (skill `fleet-builds`). The PR body has a `## Tests run` block: the command, the machine, the head sha, and the exit code. A new push ⇒ re-run and update the block.
 - **The reviewer** checks the block names the current head and the plan's set. Missing, stale head, or a hand-picked subset ⇒ **FAIL**. The reviewer runs only the named tests it needs to prove something (skill `fleet-builds`), never the suite.
 - **The full suite still runs**: nightly on the default branch, and on the PR that lands `feat/*` → main (§ 🎯 part 3). A nightly red ⇒ a ticket the same morning, naming the merge that broke it.
