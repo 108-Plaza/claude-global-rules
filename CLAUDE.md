@@ -219,7 +219,7 @@ Decided names (don't ask again): skill `ticket-writing` § 🏷. Repos: **`108-P
 - 🔴 Every job self-hosted, never `ubuntu-latest`/`windows-latest`/`macos-latest` (exception marked `# hosted-ok: <why>`). `runs-on` = OS + capability label only; never placement pins; never touch runner labels.
 - 🔴 **Runners are off by default** — switch on what you need first: `108-Ting-Ecosystem/scripts/runners.sh open <job labels>`. Dell ≤5 runners, Studio 1. Queued with nothing on = switch a runner on.
 - 🔴 PR CI runs only at the merge turn: heavy jobs wait for the `ci:go` label (add it, then update-branch or close+reopen).
-- >3 queued runs in a repo ⇒ cancel to the latest per line (never in-progress, deploy or owner runs). Doc-only changes report green via a fast path (never `paths-ignore` on required workflows). Tests run only what a change affects; every runner takes a filter; full suite nightly and on `feat/*` → main.
+- >3 queued runs in a repo ⇒ cancel to the latest per line (never in-progress, deploy or owner runs). Doc-only changes report green via a fast path (never `paths-ignore` on required workflows). 🔴 **PR CI runs no tests** (owner 2026-12-08 *"มันรันที่เครื่องแล้ว ไม่จำเป้นต้องรัน ซ้ำซ้อนกัน อีก"* · *"ทำให้งาน ช้าแล้วกิน cpu โดยไม่ได้ อะไร เพิ่ม"* · *"ใช้กับทุก repo"*): the author runs the affected tests on the machine and the PR body carries command + exit code; PR CI keeps fmt/lint/build; the full suite runs nightly and on `feat/*` → main. Every runner takes a filter → skill `fleet-ci` § 🎯.
 
 ## 🖥 Builds, disks, cleanup → skill **`fleet-builds`**
 - Choose the machine by measurement (`uptime`, `df -h`) · 🔴 Dell is never a session's build machine (it's the Linux CI box); full builds go to the Mac Studio.

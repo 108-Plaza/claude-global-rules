@@ -159,6 +159,19 @@ Every CI run on a doc-only change is a runner taken away from code PRs waiting o
   - Its `api` job skipped correctly (37 s of work) but waited **5 min** for a Dell runner and still started a postgres container.
   - Meanwhile 6 code PRs with PASS sat waiting for the same runners.
 
+## 🖥 Tests run once, on the machine — PR CI does not run them again
+
+Owner 2026-12-08 (RPB note lane, claude/1b865044): *"ปัญหาอีก อย่าง ที่ทำให้ งานช้า ผมว่าควรตัด รันเทส ใน ci ออก"* · *"เพราะ มันรันที่เครื่องแล้ว ไม่จำเป้นต้องรัน ซ้ำซ้อนกัน อีก"* · *"ผมดูมานาน แล้ว มันไม่ได้ จำเป็น ต้องรัน ซ้ำๆ กัน เลย"* · *"ทำให้งาน ช้าแล้วกิน cpu โดยไม่ได้ อะไร เพิ่ม"* · *"ใช้กับทุก repo เลย ไม่ต้องแค่ RPB"*.
+
+**Why:** the same tests ran twice, once by the author and again in PR CI. RPB PR CI took 18–20 min a run (main 2026-12-07 08:34→08:52 UTC), every PR queued behind one `pr` group, and runner CPU went to a result already known.
+
+- **Pull request and push to a PR branch:** CI runs fmt, lint/clippy/analyze and build (compile tests without running them, e.g. `cargo test --no-run` / `nextest archive`) only. No test step, no DB/Redis service containers.
+- **The author runs the tests before marking the PR ready:** the affected set the repo's plan script picks (§ 🎯 part 1), with the same command the plan prints, on a build machine (skill `fleet-builds`). The PR body has a `## Tests run` block: the command, the machine, the head sha, and the exit code. A new push ⇒ re-run and update the block.
+- **The reviewer** checks the block names the current head and the plan's set. Missing, stale head, or a hand-picked subset ⇒ **FAIL**. The reviewer runs only the named tests it needs to prove something (skill `fleet-builds`), never the suite.
+- **The full suite still runs**: nightly on the default branch, and on the PR that lands `feat/*` → main (§ 🎯 part 3). A nightly red ⇒ a ticket the same morning, naming the merge that broke it.
+- **Each repo's controller** moves its own workflows to this; a required check that ran tests is replaced by the build check in branch protection in the same change (ask the owner for the protection edit).
+- Known cost, accepted by the owner: a wrong local run is no longer caught by CI. 2026-12-08 PR 2120: the author ran the reason-registry test in the wrong workspace and CI caught it. The `## Tests run` block and the reviewer's check are what stand in for CI now.
+
 ## 🎯 Tests run only what a change can affect · every test runner takes a filter
 
 Owner's order 2026-10-20 (xchange, BE controller claude/a90ab16c) *"ตัวเทส เราแยกเป็น แต่ละ crate แล้วใช่ไหม crate ไม่ได้ แต่ ก็ไม่ต้องรันเทส"* ·
