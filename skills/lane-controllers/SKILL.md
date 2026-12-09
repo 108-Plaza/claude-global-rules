@@ -70,6 +70,13 @@ duplicate and every seam. A function whose callees are not written yet cannot be
 - A `Reuse:` list of the exact existing functions to call (`path:line`), so nobody writes a second copy.
 - Done line = its own tests green, run by the worker at once, commands and exit codes in the PR body.
 
+**The feature branch is set up first and every ticket of the feature merges into it** (owner 2026-12-09 *"เราควรตั้ง branch ที่เราจะทำ แล้ว merge เข้าไว้ก่อน เข้า main"* ·
+*"เราไม่ควร merge main จนจะ ทำ feature ที่เราต้องการสำเร็จ"*):
+- Create `feat/<x>` before the first ticket goes out; every ticket of the feature, migrations included, has base and PR target `feat/<x>`, never main.
+- Never merge main into `feat/<x>` while the feature is being built; main moving is not a reason. Conflicts with main are resolved once, in the `feat/<x>` → main PR.
+- A ticket that turns out to need code only main has stops and comments with the exact `file:line`; the controller decides.
+  **Why:** merging main mid-feature changes every open function PR's base, voids its verdict and adds conflicts nobody asked for.
+
 **Waves by call graph:**
 1. From the skeleton, list for each function ticket the other *unwritten* skeleton functions its body calls.
 2. **Wave 1 = every ticket whose list is empty** (the functions others call: rules, queries, mappers). Release and dispatch all of them at once, no cap.
