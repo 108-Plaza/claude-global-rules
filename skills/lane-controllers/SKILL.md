@@ -46,6 +46,39 @@ The lane controller hands work over with a handoff on the lane's notice issue (f
 7. **`feat/<x>` → main**: one PR, one CI run, runners switched on first, merged by the merger. The lane controller watches main's CI.
 8. **Final report** on the notice issue; the lane controller archives the session.
 
+## 2a. Contract first, waves by call graph (owner 2026-12-09)
+
+Owner, RPB deposit-gate lane: *"worker มีเยอะแยะ จ่ายงานระดับ function ให้ทำโดยมี สัญญาที่ชัดเจน"* · *"คุณต้อง ออกแบบ กำหนด กรอบ ให้ คนเขียน ให้แคบ มากที่สุด"* ·
+*"ไปจ่ายเป็น งานใหญ่ มันมีโอกาสเขียน ออกนอกกรอบ สูงมาก เพราะ worker ไปคิดเอง"* · *"worker test งานตัวเองระดับ ฟังก์ชัน · คุณเทส ภาพรวม"* ·
+*"คุณจ่ายงานได้ไม่จำกัด · ไม่ต้องรอ ใบไหน เสร็จ"* · *"ยกเว้นมีการ เรียก ข้าม ฟังก์ชัน … ที่ยังไม่ได้สร้าง"* · *"คุณก็จ่ายงานที่มี คนเรียกใช้งานก่อนกลุ่มแรก · มันก็จะไม่ติด"* ·
+*"ทำเป็นมาตรฐานการทำงาน"* · *"งานใหญ่ ขนาดไหน ก็เสร็จใน ไม่กี่ชม ถ้าทำแบบนี้"*.
+
+**Why:** a worker given a whole feature designs it itself and writes outside the frame; the controller, who designed the whole, sees every
+duplicate and every seam. A function whose callees are not written yet cannot be tested by its worker, so it waits; anything else waiting is waste.
+
+**The controller writes the contract (the skeleton), never a worker:**
+- the class diagram and the design doc first;
+- every new type, every signature with a `todo!("<ticket>")` body, the `mod`/registry lines, the non-logic rewiring and the mechanical deletions;
+- the failing tests that are the spec, one or more per function, each naming its ticket; a helper two tickets would need goes in the skeleton;
+- compile it, run the new tests (they fail at the `todo!`) and today's tests (still green), merge it into `feat/<x>`.
+  A reviewer finding in the skeleton is fixed by the controller in a follow-up commit; it does not hold the function tickets.
+
+**A function ticket is one body in one file:**
+- File scope = that one source file; the test files are not the worker's.
+- Line one of *What to build*: "edit only the body of `<fn>` in `<file>` — replace the `todo!()`; any other function, type, file, `mod` line,
+  dependency or signature change = stop and comment on the ticket".
+- A `Reuse:` list of the exact existing functions to call (`path:line`), so nobody writes a second copy.
+- Done line = its own tests green, run by the worker at once, commands and exit codes in the PR body.
+
+**Waves by call graph:**
+1. From the skeleton, list for each function ticket the other *unwritten* skeleton functions its body calls.
+2. **Wave 1 = every ticket whose list is empty** (the functions others call: rules, queries, mappers). Release and dispatch all of them at once, no cap.
+3. A ticket whose list is not empty carries `Blocked by #<callee tickets>` and is dispatched **the moment its last callee merges into `feat/<x>`** —
+   not at the end of a wave, not after its siblings.
+4. Nothing else blocks: not a sibling, not a review backlog, not another ticket's CI. Merge each function as it passes; the controller
+   runs the whole `feat/<x>` suite after each merge round and turns every red into a ticket in the next wave.
+5. A cycle in the list is a design defect: break it in the skeleton (split a function or move the shared step into a helper the skeleton writes).
+
 ## 3. Dispatching a function ticket (until `POST /v1/dispatch` exists)
 
 1. Pick a worker: idle pane (no spinner line just above the input box, and the box is a bare `>`; the footer `esc to cancel` shows whenever any background task runs, so it is not a busy signal, measured 2026-10-21), right model (Flash = mechanical, Argon = logic/guarded), **never Dell for builds**
