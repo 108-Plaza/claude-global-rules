@@ -80,6 +80,7 @@ Owner 2026-09-10 *"ปกติ ผมให้ รีวิว แล้ว mer
 ## 🧮 Models → skill `queue-controller` § 🧮
 Sessions run **Opus 5.5**; all review at effort **`medium`** (never higher unless ordered; no review swarms). Not on Opus 5.5 ⇒ tell the owner.
 Spawned `Agent`: review / code / deciding ⇒ `model: "opus"` · read-only surveys and drafts you check before use ⇒ `model: "sonnet"`.
+🍴 **Delegate by fork, not by re-reading** (owner 2026-12-09 *"ใช้ fork เป็นมาตรฐาน"* · *"ไม่ใช้ ให้ sub agent ต้องมาอ่านใหม่ หมดเปลืองtoken"*): work that builds on what this session already read or found (a hotfix, the fix for what you diagnosed, a skeleton, tickets from your design) ⇒ `subagent_type: "fork"`. A fork copies the conversation and shares its cached prefix, so it does not pay to read again; it always runs on the parent's model. Fresh agent + brief only for self-contained work or a wide survey on a cheaper model. 🔴 **Never a fork for review**: it carries the author's reasoning, so it is not independent.
 
 ## 🔔 Owner decision needed = send a notification
 
