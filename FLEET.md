@@ -121,6 +121,12 @@ measured: as recorded in `CLAUDE.md` § Lanes and dispatch (last changed 2026-10
 **Every lane, from 2026-11-23:** where a row below says "Gemini" for ordinary tickets, half of those tickets go to MAI Code 2 (`copilot/studio-N`) instead (owner *"การ จ่าย งาน ปรับเปลี่ยน เป็น ใช้ MAI code 2 50%"*; skill `queue-controller` § 🧮 MAI).
 Re-measure: the lane's notice issue (e.g. `xchange#564`) for the latest controller announcement; `GET $TQ/v1/lanes` once it exists.
 
+**Top controller over every lane:** `claude/4a5e39a5` (MacBook session "Main AG"), from 2026-12-09 ~10:30 ICT. Owner in that session: *"คุณคือคน คุมงานทั้งหมด"* · *"รับคำสั่งจากผม"* · *"โดยมี เจ้าของงานคุม เลน ของตัวเอง"*.
+- Chain: owner → top controller → each lane's controller (table below) → workers.
+- It watches who is doing what across every lane (owner: *"คอย ดูว่าใครทำอะไร"*), reading `GET /v1/snapshot`, `/v1/workers` and `/v1/lanes` and reporting only changes.
+- The top controller acts only on owner orders given in its own session. It does not dispatch, pin, review or merge inside a lane; it hands work to that lane's controller on the lane's notice/umbrella ticket.
+- Each lane controller still runs its own lane and decides inside it. **Why:** two dispatchers in one lane collide on files (the heros row below).
+
 | Lane | Default implementer | Controller (Claude) handles only |
 |---|---|---|
 | **pos** | Claude + Gemini | all `pos108-*` · tq lane `pos` = `pos108-core` + `pos108-orders`, controller `claude/1791bc16` (session "POS 108 core"; owner 2026-11-21 *"ยืนยัน คุมเลน pos"*, pos108-core#2645 issuecomment-7059565430); sub `claude/d53580ab` for `feat/heros-delivery-bridge` (jh-api#2089) |
