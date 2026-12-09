@@ -132,6 +132,7 @@ Owner of a ticket ⇒ its `> dispatched-by:` line · holder/status ⇒ a `/v1/sn
 - A new way lands ⇒ the old way, its fallback, tests, data files and docs are deleted **in the same PR**.
 - No skeletons, `allow(dead_code)` holds, stubs or config kept "for a later ticket" — that ticket adds what it needs when it runs.
 - Reviewer: a PR that adds a second way, or keeps the old one, is **FAIL**.
+- 🔴 **One helper behind two routes is still two ways** — the fix deletes a route. Every ticket carries `## One way` (ways today → after = 1, what is deleted); a ticket with `Ways after` > 1 never goes `ready`; the reviewer counts it on the head (owner 2026-12-09 *"ยังมี 2 ทางอีกได้ไง"* · *"ทำตามเสนอ"*).
 - Sweeping existing junk (dead files, skeletons, copies that should reuse) → skill **`junk-sweep`** (owner 2026-12-04 *"ลบ โค้ด ที่ไม่จำเป็นออกให้หมด"*).
 
 ## 🌱 Fix the root cause, not the symptom → skill `ticket-writing` § 🌱
@@ -180,7 +181,7 @@ Search duplicates (`gh issue list --state all --search …`) → open it in the 
 
 | Need | Skill |
 |---|---|
-| class diagram first · behaviour table + failing tests · the 10-part ticket · `## File scope` · entering the queue | **`ticket-writing`** |
+| class diagram first · behaviour table + failing tests · the 11-part ticket (part 11 = One way) · `## File scope` · entering the queue | **`ticket-writing`** |
 | reuse design, seams, patterns, `Reuse:` line | **`software-design`** |
 | review, verdict format, small fix | **`review-and-merge`** |
 | taking a ticket | **`tq-worker`** |

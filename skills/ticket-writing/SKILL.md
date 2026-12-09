@@ -1,7 +1,7 @@
 ---
 name: ticket-writing
 description: >-
-  How to write a ticket an implementer can finish without asking: the 10-part ticket, the class diagram that must exist first, the behaviour table and up-front failing tests, the `## File scope` block the queue locks, entering the queue, and fixing at the root cause. Use when writing, splitting, reviewing or releasing a ticket or a design doc, when a ticket is found unclear, or when found work must become a ticket.
+  How to write a ticket an implementer can finish without asking: the 11-part ticket (part 11 One way: a job done two ways keeps one and deletes the rest), the class diagram that must exist first, the behaviour table and up-front failing tests, the `## File scope` block the queue locks, entering the queue, and fixing at the root cause. Use when writing, splitting, reviewing or releasing a ticket or a design doc, when a ticket is found unclear, or when found work must become a ticket.
 ---
 
 # Writing tickets
@@ -117,7 +117,7 @@ Evidence 2026-10-03 `rust-project-backend#659`: the ticket named the file and fu
 Add labels `ready` + `class:mechanical|logic|guarded` (+ `p0` if urgent · + `assign:<kind>` to name a specific worker)
 ⇒ the queue picks it up within ≤60 seconds · the ticket must have a `## File scope` heading the queue can parse (`108-agent-queue/src/sync/parse/scope.rs:27` accepts `file scope` · `file_scope` · and the legacy Thai heading) · without it, scope `**` collides with every ticket (🧱 … is the fleet-wide file lock)
 
-## 1. The 10-part ticket — must be workable without this conversation
+## 1. The 11-part ticket — must be workable without this conversation
 
 The implementer reads only the ticket — not this conversation, not other repos · first line `> dispatched-by: <kind>/<session-id>`
 
@@ -131,6 +131,19 @@ The implementer reads only the ticket — not this conversation, not other repos
 8. **Input / Output** — types accepted · returned · possible errors and what is returned for each
 9. **Edge cases** — as a list, with the correct behaviour for each
 10. **Step-by-step** — 5–8 steps, one testable commit per step, ending with a command whose result can be seen
+11. 🔴 **One way** — a `## One way` section, mandatory in every ticket that touches a route, a builder, a state change or an outbound call (owner 2026-12-09 *"มันต้องมี ช่องทางเดียวดิ"* · *"ผมกำชับตลอดอย่าไปสร้างหลายทาง"* · *"ทำตามเสนอ"*):
+    ```
+    Job:          <the one job, in one line>
+    Ways today:   <N> — <file:line of each way, at sha>   (count with the command, write the command)
+    Ways after:   1 — <file:line of the kept way>
+    Deleted:      <each way removed, file:line> — never "shared", never "aligned"
+    Kept because: <it covers every case the others cover + the reason>
+    Guard test:   <the test that goes red if a deleted way comes back>
+    ```
+    - 🔴 **`Ways after` > 1 ⇒ the ticket never goes `ready`.** One helper called from two routes is **two ways** (two channels), not one: the fix deletes a route, it does not share a builder behind both.
+    - Two ways that disagree ⇒ first ask **why both exist**; the answer is almost always "delete one". Making them equal is the symptom fix (🌱).
+    - Deleting a way a client calls ⇒ the client ticket is written at the same time on the new contract (🤝), and the deploy order is stated.
+    - Why: rpb#2207 (2026-12-09) was first written as "one builder used by login and get/info", which kept two channels; the owner rejected it three times in a row.
 
 **Also required:** the repo where the PR will merge (`owner/repo`) · how to verify (real command + expected result + toolchain/rustfmt if constrained) ·
 **decided vs open** (what the owner has decided = decided, never ask again · not yet decided = write "must stop and ask")
@@ -157,6 +170,7 @@ The implementer reads only the ticket — not this conversation, not other repos
 | "fix location" pointing at where the symptom shows | point at where the wrong thing is created + the chain |
 
 **Before submitting every ticket:**
+0. 🔴 Fill **part 11 One way** from a fresh count on `origin/main`; `Ways after` must be 1
 1. Re-check the evidence on the current `origin/main` — yesterday's ticket cites a dead sha
 2. When a ticket is split off, the parent ticket does not narrow by itself — remove the moved criteria by hand
 3. `gh pr list --json files` — if it collides, write in the ticket which ticket it waits for · never resolve a conflict by taking one side wholesale

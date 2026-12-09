@@ -515,7 +515,7 @@ Owner's order 2026-09-25 *"Make a new rule: the agent controller sends work orde
     - Owner decisions that idle workers (parked umbrellas, guarded migrations, open questions) go to the owner **as one batch with the idle count attached**, not one at a time.
   - **Why:** 2026-10-17: ~30 sessions up, 2–3 tickets dispatchable · 34 of 47 open xchange issues sat outside the queue (parked · umbrella · question · guarded migration awaiting the owner) and the ready ones chained on one file.
 - 🔴 **Idle Claude worker sessions write tickets** — same order. A Claude worker session (Dell `claude-N`, Studio `claude-N`) with no review or ticket work is **ordered by a lane controller to cut tickets for that lane**:
-  - The writer surveys, then writes the 10-part ticket (📋), plus up-front tests where 🧪 requires them, with first line `> dispatched-by: claude/<writer>`. Labels stay without `ready`.
+  - The writer surveys, then writes the 11-part ticket (📋), plus up-front tests where 🧪 requires them, with first line `> dispatched-by: claude/<writer>`. Labels stay without `ready`.
   - **The lane controller reviews the ticket** (and its tests), then adds `ready`, the `class:` and the pin. **The writer never pins or dispatches**, and decides nothing the controller owns (🎛).
   - The writer reviews the PR that comes back for its ticket (2. Review: the opener reviews), unless the controller names another reviewer.
   - One writer works for one lane at a time; the controller says which lane in its order, and the writer takes orders only from that controller or the owner (📨).
