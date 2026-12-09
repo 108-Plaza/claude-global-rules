@@ -220,7 +220,7 @@ Decided names (don't ask again): skill `ticket-writing` § 🏷. Repos: **`108-P
 - A ticket that needs code only main has stops and comments with `file:line`; the controller decides. A single-ticket fix still branches from main and PRs to main.
 
 ## 🔀 Parallel streams — guard at merge time
-🔴 Rebase on `origin/main` when opening the PR and before merge · 🔴 resolving conflicts: read `git log -p <base>..origin/main -- <file>` first; never take one side wholesale · 🔴 after a rebase old results are void — rerun yours and the other side's tests.
+🔴 Rebase on the PR's base (`origin/main`, or `origin/feat/<x>` for a feature ticket — never main into a feature, § 🌿) when opening the PR and before merge · 🔴 resolving conflicts: read `git log -p <merge-base>..origin/<base> -- <file>` first; never take one side wholesale · 🔴 after a rebase old results are void — rerun yours and the other side's tests.
 
 ## 🚀 Deploy lanes and ⚙️ CI → skill **`fleet-ci`**
 - Personal `yuthstyle88/<repo>-dev` pushes `deploy/staging` only; org `108-Plaza/<repo>` pushes `release/prod` only (org owns staging only for `jh-api`, `pos108-core`/`-orders`/`-admin`). 🔴 **Deploy only on the owner's order.**
