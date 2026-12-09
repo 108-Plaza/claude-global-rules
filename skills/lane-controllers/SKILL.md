@@ -74,6 +74,7 @@ duplicate and every seam. A function whose callees are not written yet cannot be
 *"เราไม่ควร merge main จนจะ ทำ feature ที่เราต้องการสำเร็จ"*):
 - Create `feat/<x>` before the first ticket goes out; every ticket of the feature, migrations included, has base and PR target `feat/<x>`, never main.
 - Never merge main into `feat/<x>` while the feature is being built; main moving is not a reason. Conflicts with main are resolved once, in the `feat/<x>` → main PR.
+- **Main gets the feature once, only after it is proven** (owner *"เราเทส แน่ใจ แล้ว ว่า งาน ทำงานได้ถูกต้องแล้ว ค่อย merge main ที่เดียว"*): every function merged, the controller's full suite on `feat/<x>` green, and the feature's end-to-end behaviour checked. Then one `feat/<x>` → main PR.
 - A ticket that turns out to need code only main has stops and comments with the exact `file:line`; the controller decides.
   **Why:** merging main mid-feature changes every open function PR's base, voids its verdict and adds conflicts nobody asked for.
 
