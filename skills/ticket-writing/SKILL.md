@@ -301,6 +301,11 @@ If one could need a change the other must not get, they only look alike today. S
 - **The new caller has its own tests** for the rows of the table that matter to it, and they must be able to go red. Tests of the reused object only prove it does what it always did, not that this is what the new caller needs.
 
 **The ticket author:**
+- 🔴 **Every code ticket carries a `Reuse:` line before it goes `ready`.** The owner chose this on 2026-12-10: *"ผมก็มีกฏห้ามสร้าง ซ้ำ"* · *"ก็ยังทำสร้างซ้ำ ตลอด"* · *"ทำ B"*. Write it in one of two forms:
+  - `Reuse: <path:line> <what it extends>` — one or more existing pieces the ticket builds on.
+  - `Reuse: none — surveyed: <command> @ <sha>` — nothing fits, and here is the search that proved it.
+  - When the work crosses a wire, also cite the **receiving side's** parse or contract line, from the other repo. Today's duplicates both missed the other side: rpb#2217's first draft added a second progress store, and bank-bot#1585 added a progress state that RPB's `parse()` refuses.
+  - The queue holds a ready code ticket without this line (108-agent-queue#1220, once it lands).
 - When the area already has a similar object, the ticket says which way to go: *"reuse `X`: the table matches"* or *"do not use `X`, because <row>"*. Never leave it for the implementer to guess.
 - When the owner has rejected a reuse, write the decision and its reason in the design doc (🧭 in CLAUDE.md), so the next session does not propose it again.
 
