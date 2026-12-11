@@ -414,7 +414,7 @@ So what a step costs grows with how long the session already is, not with how ha
   At a task boundary, or once a session is past ~24 h, write the handoff to the umbrella ticket / `.ai_context`, then clear and start from the handoff.
   A clear restarts at the ~100k base; a compaction pays one full-context read to summarise and keeps the summary.
   - **Measured 2026-12-11** (3 days, same `usage.py`): five sessions 1.5–17 days old with 5–53 compactions each made 74% of the MacBook's cost, at a median 187–196k per call under the 300k cap.
-- **Cap the context.** Every machine's `~/.claude/settings.json` sets `env.CLAUDE_CODE_AUTO_COMPACT_WINDOW = "180000"` (was 300000 until 2026-12-11), the safety net for a session that is not cleared in time. A running session keeps its old cap until it restarts.
+- **Cap the context.** Every machine's `~/.claude/settings.json` sets `env.CLAUDE_CODE_AUTO_COMPACT_WINDOW = "500000"` (owner 2026-12-11 *"เพิ่ม context เป็น 500"* · *"180 มันเล็กไป"*: 180k left too little room to work; 300k → 180k → 500k the same day), the safety net for a session that is not cleared in time. Cost per call still grows with context, so clearing at task boundaries stays the main lever. A running session keeps its old cap until it restarts.
   - Before a compaction, or every ~24 h, keep the lane state where a compaction cannot lose it: the umbrella ticket or `.ai_context`. Record tickets in flight, watchers, and open rulings.
   - A compaction must never be the only copy of a ruling.
 - **One check, one call.** A survey round is one script that reads every pane, the snapshot and the open PRs, and prints only what changed since the last round. Never one tool call per pane or per PR.
