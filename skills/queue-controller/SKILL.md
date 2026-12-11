@@ -410,7 +410,11 @@ So what a step costs grows with how long the session already is, not with how ha
   - Four controller sessions, open 73–82 h, used 60% of the week. They made 3.6k–6.8k calls each, at 290–450k context per call.
   - Calls made above 400k context were 48% of all cost. A fresh session starts at ~50k.
   - In one bank session, checking state cost more than the work itself: 678 notification reads, 567 ssh pane reads and 559 `gh` calls.
-- **Cap the context.** Every machine's `~/.claude/settings.json` sets `env.CLAUDE_CODE_AUTO_COMPACT_WINDOW = "300000"`. Sessions then compact at ~300k instead of near 1M.
+- **Clear, don't live on compactions** (owner 2026-12-11 *"ทำ A + B เลย"* · asked *"ย่อ ให้ เล็ก หรือ เคลียร์ ดีกว่า"* ⇒ clear).
+  At a task boundary, or once a session is past ~24 h, write the handoff to the umbrella ticket / `.ai_context`, then clear and start from the handoff.
+  A clear restarts at the ~100k base; a compaction pays one full-context read to summarise and keeps the summary.
+  - **Measured 2026-12-11** (3 days, same `usage.py`): five sessions 1.5–17 days old with 5–53 compactions each made 74% of the MacBook's cost, at a median 187–196k per call under the 300k cap.
+- **Cap the context.** Every machine's `~/.claude/settings.json` sets `env.CLAUDE_CODE_AUTO_COMPACT_WINDOW = "180000"` (was 300000 until 2026-12-11), the safety net for a session that is not cleared in time. A running session keeps its old cap until it restarts.
   - Before a compaction, or every ~24 h, keep the lane state where a compaction cannot lose it: the umbrella ticket or `.ai_context`. Record tickets in flight, watchers, and open rulings.
   - A compaction must never be the only copy of a ruling.
 - **One check, one call.** A survey round is one script that reads every pane, the snapshot and the open PRs, and prints only what changed since the last round. Never one tool call per pane or per PR.
