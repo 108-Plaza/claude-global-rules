@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# UserPromptSubmit hook: on a session's first prompt, show only that session's section of HANDOFF.md.
+#
+# Why: HANDOFF.md is shared by every session in a workspace. On 2026-12-12 at 15:26 ICT, four
+# sessions (Bank bot, Screen Link, Note 2 FE, 168Pay) got "ทำงานต่อ" after a clear. Each took the
+# heros lane controller's section, because it was the last one in the file. They then reviewed and
+# merged that lane's PRs in parallel.
+#
+# Which section is this session's: a section is a line starting `# HANDOFF` up to the next one.
+# It is this session's when its heading names the session's title as `[session: <title>]`, or
+# names `claude/<id8>` for this session or the session it was cleared from. The title and the
+# previous id come from the transcript's `derived-from` row and that transcript's `custom-title`.
+#
+# Always exits 0: a broken hook must never block a prompt.
+set -u
+command -v python3 >/dev/null || exit 0
+python3 -I -c '
+import json, os, re, sys
+
+try:
+    inp = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+tp, sid = inp.get("transcript_path") or "", inp.get("session_id") or ""
+cwd = inp.get("cwd") or os.getcwd()
+
+def rows(path, only=None):  # only: parse just the lines holding this text (transcripts run to 40 MB)
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if only and not any(o in line for o in only):
+                    continue
+                try:
+                    yield json.loads(line)
+                except Exception:
+                    pass
+    except OSError:
+        return
+
+cur = []
+for r in rows(tp):
+    if r.get("type") == "assistant":
+        sys.exit(0)  # not the first prompt: say it once
+    cur.append(r)
+
+d, hf = cwd, None
+for _ in range(8):  # nearest HANDOFF.md at or above cwd
+    if os.path.isfile(os.path.join(d, "HANDOFF.md")):
+        hf = os.path.join(d, "HANDOFF.md")
+        break
+    if os.path.dirname(d) == d:
+        break
+    d = os.path.dirname(d)
+if not hf:
+    sys.exit(0)
+
+def title_of(rs):
+    t = [r.get("customTitle") or r.get("agentName") for r in rs if r.get("type") in ("custom-title", "agent-name")]
+    t = [x for x in t if x]
+    return t[-1] if t else None
+
+prev = []
+for r in cur:
+    if r.get("type") == "derived-from":
+        prev += [s.get("id") for s in r.get("sessions", []) if s.get("id")]
+prev = list(dict.fromkeys(prev))
+title = title_of(cur)
+for p in prev:
+    title = title or title_of(rows(os.path.join(os.path.dirname(tp), p + ".jsonl"), ("custom-title", "agent-name")))
+ids = ["claude/" + x[:8] for x in [sid] + prev if x]
+
+text = open(hf, encoding="utf-8").read()
+parts = re.split(r"(?m)^(?=# HANDOFF)", text)
+secs = [p for p in parts if p.startswith("# HANDOFF")]
+def mine(s):
+    head = s.splitlines()[0]
+    return (title and "[session: %s]" % title in head) or any(i in head for i in ids)
+own = [s for s in secs if mine(s)]
+
+me = "this session is \"%s\" (%s)" % (title or "untitled", ids[0] if ids else "unknown id")
+how = ("When you checkpoint, replace your own section, never another one; head it "
+       "`# HANDOFF [session: %s] · %s · <time ICT>`." % (title or "<session title>", ids[0] if ids else "claude/<id>"))
+if own:
+    msg = ("[handoff] %s. Your section of %s is below. The other %d section(s) of the file belong to other "
+           "sessions: never act on them, even when \"ทำงานต่อ\" has nothing else to continue. %s\n\n%s"
+           % (me, hf, len(secs) - len(own), how, "".join(own).rstrip()))
+else:
+    msg = ("[handoff] %s. %s has no section for it (looked for `[session: %s]` or %s in each `# HANDOFF` heading). "
+           "Its %d section(s) belong to other sessions: do not pick up any of them. Asked to continue with "
+           "no section of your own ⇒ ask the owner what to continue. %s"
+           % (me, hf, title or "<title>", " / ".join(ids) or "an id", len(secs), how))
+print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": msg}}))
+' 2>/dev/null
+exit 0
