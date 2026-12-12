@@ -108,7 +108,12 @@ Owner 2026-12-13: *"ต่อไปเราต้อง มาทบทวน f
 - a branch on a decision (resend or not, success or error);
 - work whose rule the owner stated in chat rather than in a design doc.
 
-Hotfixes and single-file mechanical changes are exempt.
+Easy work is exempt: hotfixes, single-file mechanical changes (owner: *"งานหมูคุณทำได้อยู่แล้ว"*).
+**Except when the agent is muddled** (owner: *"ยกเว้น สมองคุณรวน"*). Then even easy work gets the flow review first. Signs:
+- the owner corrected the same rule twice;
+- the agent reversed itself, or opened and then closed a ticket on a rule;
+- it contradicted something agreed earlier in the session;
+- it is right after a context compaction, or the session is long and swollen.
 
 **How:**
 1. **Draw the whole flow**, not only the changed box. Use a diagram in the owner's language, with one box per step and one arrow per outcome, and mark which steps run today and which are being built.
