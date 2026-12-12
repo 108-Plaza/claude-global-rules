@@ -97,6 +97,26 @@ The ticket's first line names its type, and the reviewer checks the row for that
 
 The single-file exception from § 📐 holds for every type: a change inside one file that adds no public type, signature or file needs no new diagram.
 
+## 1a. Hard work: the owner reviews the flow before it is built
+
+Owner 2026-12-13: *"ต่อไปเราต้อง มาทบทวน flow เหมือนคุณทำงานได้แม่นขึ้น"* · *"เพราะคุณชอบหลุด"* · *"เพิ่มการ ทบทวน flow สำหรับงานที่ ค่อนข้างยาก"*.
+**Why:** an agent drifts from a rule agreed in chat. Ticket text hides the drift; a drawn flow shows it at a glance. On bank-bot's phone transfer, one drawing session caught five rules the tickets had wrong, after two tickets had already been opened and closed on a shifting rule (bank-bot#1694, #1696).
+
+**When:** hard work, meaning any of these:
+- a `class:guarded` ticket, or one the controller or owner marks hard;
+- a change to a flow that moves money or state;
+- a branch on a decision (resend or not, success or error);
+- work whose rule the owner stated in chat rather than in a design doc.
+
+Hotfixes and single-file mechanical changes are exempt.
+
+**How:**
+1. **Draw the whole flow**, not only the changed box. Use a diagram in the owner's language, with one box per step and one arrow per outcome, and mark which steps run today and which are being built.
+2. **The owner corrects it.** On each new rule, redraw the flow. When the owner gives a concrete example (*"found 11:20, the previous was 11:21"*), answer with that example. Each example becomes a test row.
+3. **Dispatch only after the owner approves** (*"ถูกต้อง ทำตามนี้"*). A ticket already dispatched gets the change as a comment, and its worker is told.
+4. **Record it.** The approved flow and the owner's words go on every ticket it touches and into the area's design doc (`docs/design/<area>.md`, in Mermaid), with the reason for each rule.
+5. **Review against it.** The reviewer walks the PR through the approved flow box by box. A box with no code, or code with no box, is **FAIL**.
+
 ## 2. Survey: what exists, counted, reproducible
 
 1. Name the concept, then search for it under **several names**: noun, verb, status or column, error.
