@@ -10,6 +10,9 @@ description: >-
 > (each owner quote keeps the commit that first added the original), and infra-state tables replaced by pointers to `FLEET.md`.
 > Since step 4 (2026-10-19) this skill is the source of truth; `CLAUDE.md` keeps only a headline summary that points here. Edit the rule here, and the summary only if a headline changes.
 
+## 🚫 The ticket author adds nothing the owner did not ask for (owner 2026-12-14 *"คน ออกใบต้องออกกฏ ไว้ ห้ามไปเติม"*)
+Every row of the behaviour table, every step and every check traces to the owner's requirement, quoted in the ticket. The author must not add a check, read-back, gate, retry, wait, fallback or extra feature of their own. One seems needed ⇒ ask the owner with its reason first (§ 🔬 format); no yes ⇒ it is not in the ticket. Implementers and reviewers hold the ticket to this: a row with no owner source is removed, not built. Why: the bank-bot form read-backs (GSB #1604, BBL #1677, K PLUS W1) were author additions; they stopped good transfers before Next (notes 73, 74) and the owner never asked for them (*"ผมไม่เคยสั่งให้ทำด้วย"*). Global rule: `CLAUDE.md` § 🚫.
+
 ## 📋 Found work = open a ticket · don't take it yourself · review after it closes
 
 Owner's order 2026-09-01 / 2026-09-03 — the default destination of a ticket is an implementer (not a Claude subagent and not Claude itself).
