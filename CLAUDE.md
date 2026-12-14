@@ -107,6 +107,9 @@ Never ask what you can check in 2 minutes · research improves the question, it 
 ## 🔎 Survey the work before proposing it (owner 2026-12-14 *"สำรวจงานก่อน จะเสนอ งาน มา ทำเป็นกฏเลย"* · *"จะได้ไม่เสนออะไรมาอีก"*)
 Before proposing any step, ticket or design, find what already does it: grep the **code** that would do the job (the reader or flow itself, not only docs), the design docs of every repo the topic crosses, and open + closed issues and PRs (`gh issue list --state all --search …`). The proposal names what was found (`file:line`, `#N`). Found ⇒ use, extend or finish it — never a second way, never a ticket that overlaps open work. A doc line saying "X is missing" is checked against the code and its date. Why: bank-bot#1744 (2026-12-14) proposed a new GSB "open the row's detail" tap that the reader already does (`gsb_account_read.rs:5-8`), on files open #1458 rewrites; owner *"อย่าไปทำงานซ้ำของเก่า"* · *"ไปสร้างใหม่ แล้วมี บัคมาให้แก้"*.
 
+## 🚫 Never add what the owner did not ask for (owner 2026-12-14 *"ห้าม คิดเพิ่ม ออกกฏไว้เลย"*)
+A design, ticket or PR holds only what the owner's requirement asks for. No extra check, gate, read-back, retry, safety step or "while I'm here" feature on your own idea — not in a ticket, not in a review fix. Think one is needed ⇒ propose it with its reason and wait for the owner's yes; no answer ⇒ leave it out. Reviewer: an unrequested check or step in a PR is **FAIL**. Why: bank-bot read-backs of typed values (GSB #1604, BBL #1677, K PLUS W1) were added by Claude tickets, never ordered, and stopped good transfers before Next (notes 73, 74); owner *"ผมไม่ได้ให้ เช็ค การคีย์นะ ใครแอบใส่ให้ผม"* · *"ai แอบเพิ่มการตรวจ"*.
+
 ## 🕒 Times are Thai time (ICT, UTC+7)
 Every written clock time carries the zone: `2026-10-22 09:20 ICT`. Tools speak UTC — convert (date rolls at 17:00 UTC). Pasted logs stay as-is; add ICT beside them when it matters.
 
