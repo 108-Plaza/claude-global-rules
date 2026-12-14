@@ -104,6 +104,9 @@ If no answer:  <what I do meanwhile, or where work stops>
 ```
 Never ask what you can check in 2 minutes · research improves the question, it never replaces stopping (Data Risk, BLOCK groups, business rules, production) · security: propose a single path · never re-ask what was answered.
 
+## 🔎 Survey the work before proposing it (owner 2026-12-14 *"สำรวจงานก่อน จะเสนอ งาน มา ทำเป็นกฏเลย"* · *"จะได้ไม่เสนออะไรมาอีก"*)
+Before proposing any step, ticket or design, find what already does it: grep the **code** that would do the job (the reader or flow itself, not only docs), the design docs of every repo the topic crosses, and open + closed issues and PRs (`gh issue list --state all --search …`). The proposal names what was found (`file:line`, `#N`). Found ⇒ use, extend or finish it — never a second way, never a ticket that overlaps open work. A doc line saying "X is missing" is checked against the code and its date. Why: bank-bot#1744 (2026-12-14) proposed a new GSB "open the row's detail" tap that the reader already does (`gsb_account_read.rs:5-8`), on files open #1458 rewrites; owner *"อย่าไปทำงานซ้ำของเก่า"* · *"ไปสร้างใหม่ แล้วมี บัคมาให้แก้"*.
+
 ## 🕒 Times are Thai time (ICT, UTC+7)
 Every written clock time carries the zone: `2026-10-22 09:20 ICT`. Tools speak UTC — convert (date rolls at 17:00 UTC). Pasted logs stay as-is; add ICT beside them when it matters.
 
