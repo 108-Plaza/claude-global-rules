@@ -138,6 +138,7 @@ Owner of a ticket ⇒ its `> dispatched-by:` line · holder/status ⇒ a `/v1/sn
 - A new way lands ⇒ the old way, its fallback, tests, data files and docs are deleted **in the same PR**.
 - No skeletons, `allow(dead_code)` holds, stubs or config kept "for a later ticket" — that ticket adds what it needs when it runs.
 - Reviewer: a PR that adds a second way, or keeps the old one, is **FAIL**.
+- 🔴 **A change ends clean** (owner 2026-12-15 *"อย่าลืม ทำความสะอาด Source code ชอบทำทิ้งขยะไว้"* · *"ส่วนมากไปแก้ งานแล้วไม่ลบงานที่ไม่ใช้ออก"* · *"สร้างกฏด้วย ว่าทำงานจบต้องทำความสะอาด"*): before the PR opens, grep what the change made unused — functions, fields, step data, fixtures, test names and comments that describe the old behaviour, half-done attempts that were reverted — and delete it in the same PR; the PR body lists what was deleted. Leftovers found on the head ⇒ review **FAIL**.
 - 🔴 **One helper behind two routes is still two ways** — the fix deletes a route. Every ticket carries `## One way` (ways today → after = 1, what is deleted); a ticket with `Ways after` > 1 never goes `ready`; the reviewer counts it on the head (owner 2026-12-09 *"ยังมี 2 ทางอีกได้ไง"* · *"ทำตามเสนอ"*).
 - Sweeping existing junk (dead files, skeletons, copies that should reuse) → skill **`junk-sweep`** (owner 2026-12-04 *"ลบ โค้ด ที่ไม่จำเป็นออกให้หมด"*).
 
