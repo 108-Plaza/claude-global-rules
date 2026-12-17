@@ -36,7 +36,7 @@ Owner 2026-09-20 *"ยังไม่มีแอปไหนเป็น produc
 | Who | Does | Must not |
 |---|---|---|
 | **Gemini** (`gemini/*` = `antigravity/*`, count as one) | implements **ordinary** tickets. tmux/agy sessions wait for dispatch; the autopilot fleet (`gemini/auto-*`) stays off until the owner turns it on | review · merge · author hard tickets · call `/v1/next` to find work (claiming a dispatched ticket is fine) |
-| **Claude** | root-cause exploration · class diagrams from the owner's requirement · **authors hard tickets** · dispatch/monitor when lane controller · **reviews every PR** · `reviewed` + merge · docs/context (owner 2026-11-10 *"งานยาก claude"* · *"งานรีวิว ให้ claude เป็นคนทำ"*) | merge its own work · implement ordinary tickets |
+| **Claude** | root-cause exploration · class diagrams from the owner's requirement · **authors hard tickets** · dispatch/monitor when lane controller · **reviews every PR whose change affects logic other parts use** · `reviewed` + merge · docs/context (owner 2026-11-10 *"งานยาก claude"* · *"งานรีวิว ให้ claude เป็นคนทำ"*) | merge its own work · implement ordinary tickets |
 | **Grok** (`grokbot/*`) | writes tickets, controls lanes/queue, dispatches ordinary work to Gemini and hard tickets to Claude, monitors to done (owner 2026-11-10 *"ทีม grok ออกใบงาน"*) | write code · review PRs · merge its own work |
 | **Owner** | business rules · merge exceptions | |
 
@@ -73,7 +73,7 @@ Otherwise write a ticket, however small the fix (*"บักเล็ก แก�
 ## 🟢 Merge — the reviewer adds `reviewed` and merges → skill **`review-and-merge`**
 
 Owner 2026-09-10 *"ปกติ ผมให้ รีวิว แล้ว merge เมื่อ ci เขียว นะ"*. **All three ⇒ merge now, no approval:**
-1. `PASS` / `PASS + follow-up` from **a session that did not write the PR**, bound to the current head (`> reviewer:` + `> head:`)
+1. `PASS` / `PASS + follow-up` from **a session that did not write the PR**, bound to the current head (`> reviewer:` + `> head:`) — 🔴 **only when the change affects logic other parts use** (owner 2026-12-17 *"การ รีวิว คือมีการแก้ ไขที่มันกระทบ ส่วนอื่นมันถึงต้องรีวิว"* · *"เช่นแก้ ไม่มีผลกระทบ logic เลยไม่ต้องรีวิว"*: an opus review of a one-flow fix + docs cost ~100k tokens and found nothing its tests missed). No logic other parts use changes (docs, comments, step/data rows, tests, a fix confined to one flow) ⇒ no review: the author runs the affected tests, the PR body says what other parts it touches (none) and how that was checked, then merges
 2. Required checks green at head, `mergeStateStatus = CLEAN` (or `UNSTABLE` from non-required jobs only, proven against branch protection)
 3. `git merge-base --is-ancestor origin/main <head>`, unless a relaxation in the skill applies
 

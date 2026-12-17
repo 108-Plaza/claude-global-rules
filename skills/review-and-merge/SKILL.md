@@ -15,7 +15,7 @@ description: >-
 Owner's order 2026-09-10 *"Normally I have you review, then merge once CI is green"* (`f440019`) (permanent rule, every repo)
 
 **All three met = merge immediately, no approval needed, do not stop to ask:**
-1. A `PASS` / `PASS + follow-up` verdict from **a session that did not write the PR** has been posted on the PR
+1. A `PASS` / `PASS + follow-up` verdict from **a session that did not write the PR** has been posted on the PR — only for a PR that needs review (§ 2 **Which PRs**); a PR that needs none skips this condition
    (`> reviewer:` + `> head:` matching the current head · acceptance criteria checked one by one · verify run by the reviewer)
 2. All required checks are green at the current head (`gh pr checks --required`) and `mergeStateStatus = CLEAN`
    — **or `UNSTABLE` caused purely by non-required (advisory) jobs** that are still pending/red: merge right away, no need to ask
@@ -72,7 +72,9 @@ the old cron on Dell is backed up at `~/108mon/crontab.backup.20260915-tqtrain.t
 
 "The implementer closed the ticket" and "CI is green" **are not evidence of quality** · no permission needed before reviewing
 
-**Who reviews:** Claude reviews every PR (owner 2026-11-10 *"งานรีวิว ให้ claude เป็นคนทำ"*). Grok (`grokbot/*`) writes tickets and does not review (the 2026-11-07 permission for Grok to take review slots is cancelled). **which session = the session that opened the ticket** (`> dispatched-by:`) — other sessions may add comments but **must not issue their own `Verdict:`**
+**Which PRs:** only a PR whose change affects logic other parts use (owner 2026-12-17 *"การ รีวิว คือมีการแก้ ไขที่มันกระทบ ส่วนอื่นมันถึงต้องรีวิว"* · *"เช่นแก้ ไม่มีผลกระทบ logic เลยไม่ต้องรีวิว"*). Docs, comments, step/data rows, tests and a fix confined to one flow need no review: the author runs the affected tests, writes in the PR body what other parts it touches (none) and how that was checked, and merges with merge conditions 2 and 3 (condition 1 does not apply). Unsure whether other parts are affected ⇒ review.
+
+**Who reviews:** Claude reviews (owner 2026-11-10 *"งานรีวิว ให้ claude เป็นคนทำ"*). Grok (`grokbot/*`) writes tickets and does not review (the 2026-11-07 permission for Grok to take review slots is cancelled). **which session = the session that opened the ticket** (`> dispatched-by:`) — other sessions may add comments but **must not issue their own `Verdict:`**
 (incident `pos108-store#256`: two sessions issued FAIL → PASS → FAIL within 3 minutes)
 - Ticket opener is dead / silent more than 60 minutes after `pr_open` / ticket has no `dispatched-by` / the ticket opener wrote the PR itself (cannot review its own work) ⇒ another session may take over, but must **first post a claim comment on the PR**
   (`reviewing as <worker> — ticket opener silent N minutes`) and wait ≥1 minute · someone already claimed = add comments instead
