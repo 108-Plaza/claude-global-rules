@@ -61,6 +61,13 @@ ssh macstudio 'find ~/108-Ting-Ecosystem ~/IdeaProjects -maxdepth 6 -type d -nam
 ```
 First check `pgrep -x cargo; pgrep -x rustc` — **not** `pgrep -f cargo`, which matches `.cargo/bin` in anyone's PATH · after a sweep the next run is one cold build
 
+### 🔴 Mac Studio cargo: `Too many open files (os error 24)` is the machine, not the PR
+
+The Studio's per-process file limit is **256** (`launchctl limit maxfiles` soft 256; owner 2026-12-17 *"ไม่ต้องขยาย"*: not raised), and `~/.cargo/config.toml` sends every rustc through **one shared sccache server**. With several builds running, compile fails in a **dependency crate** (e.g. `aws-sdk-rekognition`, `app_108heros_db`) with `sccache: … Too many open files (os error 24)`. **This is not a finding against the PR.**
+- **Run cargo on the Studio through `scripts/studio-cargo.sh <cargo args>`.** It sets `ulimit -n 10240` (a per-shell soft raise, no sudo), `RUSTC_WRAPPER=` (empty = no shared sccache) and `CARGO_BUILD_JOBS=4`. Without the script, put those three lines in the same shell as the cargo command.
+- **Never restart the shared sccache server while other builds run** (it kills them): only when `pgrep -fl "rustc|cargo"` is empty.
+- **Why:** measured 2026-12-17: three builds died this way in one afternoon (jh-api #2575 full suite 12:06 and lib run 15:31, and #2573 clippy 14:27, which was on the release path), each first read as a code problem.
+
 ## 💽 On Dell: worktrees and everything heavy live in `/data`, not `/home`
 
 Owner's order 2026-09-19 *"Move actions-runner to /data"* (`611d3cc`) then *"From now on, create worktrees in /data"* (`611d3cc`)
