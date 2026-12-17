@@ -3,7 +3,7 @@
 # Why: ~/.cargo/config.toml sets rustc-wrapper = sccache. `unset RUSTC_WRAPPER` does NOT turn it off;
 # only RUSTC_WRAPPER set-and-EMPTY does. Today a careful script used "unset" and silently ran under sccache.
 # So this script does not trust its own export: it checks the live process tree and stops loudly if any
-# compiler runs under sccache. On the Studio, sccache died under load and left 8.9 GB orphan rustc processes.
+# compiler runs under sccache. COVERAGE: protects only builds started through this script; a direct `cargo` call bypasses it.. On the Studio, sccache died under load and left 8.9 GB orphan rustc processes.
 # Usage: studio-cargo.sh <any cargo args>
 ulimit -n 10240 2>/dev/null || ulimit -n 4096
 export RUSTC_WRAPPER=                                  # set AND empty: overrides config's rustc-wrapper
