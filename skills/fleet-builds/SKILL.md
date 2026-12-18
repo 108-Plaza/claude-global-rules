@@ -20,14 +20,14 @@ ssh macstudio 'ssh pos108-lenovo "bash -s"' <<< 'df -h /; uptime'
 ```
 
 Which machine suits which build (cores, memory, what lives there): `FLEET.md` § Build machines.
-**Dell is never a worker's local build or test machine** — Dell is the only Linux CI machine (Lenovo off), so a session's own `cargo` there takes CPU from every lane's CI · if a Linux-only build truly has to run there: `CARGO_BUILD_JOBS=8` and nothing else heavy at once.
+**Dell is a build and test machine** (owner 2026-12-19 *"แก้กฎเลย ให้ Dell รันเทสได้"*: CI runs no tests since 2026-12-08, so Dell sat idle — measured 2026-12-19 00:03 ICT load 2.6–3.1 on 64 threads, 0 runner jobs, 78 GB RAM free, 4.8 TB free on `/data`). Its CI runners now run only fmt checks, so a session's own `cargo` no longer takes CPU from tests. Measure `uptime` first like any machine; worktrees go in `/data/yuth/worktrees/<slug>` (§ 💽). DB tests for `rust-project-backend`: `/data/yuth/worktrees/dell-db-test.sh <worker-id> <cargo args>`.
 
 🔴 **A session's own builds: run only what the work needs, on the right machine.** Owner's order 2026-10-18 (session claude/bb65c5d9), widening the xchange lane's 2026-10-17 rule to every lane: *"Put it in every lane"* (`e541b83`).
 - **Why:** measured 2026-10-18T03:27Z: Dell at load **109 on 64 threads** with only 3 CI runners on. Three Dell `claude-N` sessions were building and testing all of `xchange` in their own worktrees (`w-da` · `lg6-r45` · `tw-1023`), and 6 Linux CI jobs of other lanes sat queued. The Mac Studio was at load 6.5 on 20 cores.
 - **Reviewing or writing tests:** run **only the tests the ticket names or the PR adds**, by name (`cargo test -p <crate> --test <file> <name>`). Never the crate suite or the workspace: the PR's CI and `main` run the rest.
   - Mutation checks still apply: revert the fix and the named test must go red.
   - A ticket that names `cargo test -p <crate>` as a criterion: run what the ticket says.
-- **A full build or test a session truly needs:** run it on the **Mac Studio**, not on Dell.
+- **A full build or test a session truly needs:** run it on whichever of Dell, the Mac Studio or Lenovo measures least loaded, and spread a lane's tests across all three (owner 2026-12-19 *"แบ่งกันรันได้"* · *"จะได้ช่วยกัน"*).
 
 - 🔴 **Always `zsh -lc`** — a headless ssh has no `/opt/homebrew/bin` and no `~/.cargo/bin`:
   `ssh macstudio 'zsh -lc "cd ~/108-Ting-Ecosystem/Commerce-Platform/pos108/core && cargo test -p <crate>"'`
@@ -154,7 +154,7 @@ Measured 2026-09-27: Studio had 118 containers (5 actually running · the rest n
 _Moved verbatim from the global rules `CLAUDE.md` on 2026-11-27 to cut the per-session load; the headline stays there._
 
 → skill **`fleet-builds`** (machine choice, `zsh -lc`, Lenovo `lenovo-run.sh`, park108 on the Mac mini, pinned Rust toolchain, sweeping `target/`, Dell `/data`, cleanup). Build machines: `FLEET.md` § Build machines. Headlines:
-- **Choose the machine by measurement** (`uptime`, `df -h`) · 🔴 **Dell is never a session's own build/test machine** — it is the only Linux CI box · a full build a session truly needs runs on the **Mac Studio**
+- **Choose the machine by measurement** (`uptime`, `df -h`) · Dell, the Mac Studio and Lenovo are all build and test machines (owner 2026-12-19 *"แก้กฎเลย ให้ Dell รันเทสได้"*)
 - 🔴 **Review or test-writing runs only the tests the ticket names or the PR adds, by name** — never the crate suite or the workspace (owner 2026-10-18 *"ใส่ ทุกเลน"*)
 - 🔴 **On Dell, worktrees go to `/data/yuth/worktrees/<slug>`**, never `/home` · **never delete things on Dell yourself** — measure and report
 - 🔴 **Fleet Rust toolchain is one pinned number** (`rust-toolchain.toml` + `dtolnay/rust-toolchain@<n>`, never `stable`) — the number is in `FLEET.md`

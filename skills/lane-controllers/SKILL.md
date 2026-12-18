@@ -25,7 +25,7 @@ Owner's orders, 2026-10-18, xchange (BE controller session claude/c81c8986):
 | Lane controller | one Claude session per lane | picks the next feature; opens a sub-controller session per feature branch; gives it orders; rules on cross-branch conflicts; brings owner decisions in one batch; checks main after each merge; closes finished sub-controllers | dispatch, review or merge inside a sub-controller's branch |
 | Sub-controller ("AG controller &lt;X&gt;") | one session per feature branch | skeleton, function tickets, dispatch, review, merge into `feat/<x>`, early full suite, the `feat/<x>` → main PR | merge into main; touch another branch's files without agreeing the order |
 | Merger | one session per repo | merges into main (single PRs and `feat/*` PRs), one CI run each, merge commit | review its own work |
-| Worker | **Gemini** session (owner 2026-10-18: *"งาน ระดับ ฟั่งชั่นต้องให้ Gemini รับงานไปนะ"*) | one function, its own test only, PR into `feat/<x>`. Setup-fix tickets from the early full suite count as function tickets too | build on Dell; take an unpinned ticket; edit provided tests |
+| Worker | **Gemini** session (owner 2026-10-18: *"งาน ระดับ ฟั่งชั่นต้องให้ Gemini รับงานไปนะ"*) | one function, its own test only, PR into `feat/<x>`. Setup-fix tickets from the early full suite count as function tickets too | take an unpinned ticket; edit provided tests |
 
 The lane controller hands work over with a handoff on the lane's notice issue (first line `> claude/<id> — handoff (<X>)`), then stops acting on it.
 
@@ -89,8 +89,7 @@ duplicate and every seam. A function whose callees are not written yet cannot be
 
 ## 3. Dispatching a function ticket (until `POST /v1/dispatch` exists)
 
-1. Pick a worker: idle pane (no spinner line just above the input box, and the box is a bare `>`; the footer `esc to cancel` shows whenever any background task runs, so it is not a busy signal, measured 2026-10-21), right model (Flash = mechanical, Argon = logic/guarded), **never Dell for builds**
-   (rules `e541b83`), not held by another sub-controller (`GET /v1/snapshot`).
+1. Pick a worker: idle pane (no spinner line just above the input box, and the box is a bare `>`; the footer `esc to cancel` shows whenever any background task runs, so it is not a busy signal, measured 2026-10-21), right model (Flash = mechanical, Argon = logic/guarded), not held by another sub-controller (`GET /v1/snapshot`).
 2. One `gh issue edit`: `ready` + `class:` + `assign:<kind>/<id>`.
 3. Send the order. Prefer `POST /v1/dispatch`: the queue pins, leases and generates the order, and the worker **must not claim** (skill `tq-worker` § 📨, owner 2026-10-21).
    Only for an order sent as a message: ponytail line · software-design line (skill `queue-controller`) · **wait ~90 s for the pin to sync, then claim once** with `"assigned_only":true` · heartbeat loop ·

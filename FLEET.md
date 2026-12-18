@@ -247,7 +247,7 @@ Re-measure: `ssh macstudio 'df -h /System/Volumes/Data | tail -1; uptime'` and `
 | **MacBook** | A few crates at a time. |
 | **Mac mini** (`Mac-mini-khxng-ai-01` · 100.100.204.107) | `park108` model measurement only: the models and the 244-image plate set live there and must never leave it (PDPA). Worktrees under `~/park108-src/.worktrees/`. |
 | **Warut's MacBook** (`warut-mbp`) | Not a fleet machine: no build work without the owner's order. |
-| **Dell** | Never a worker's local build or test: it is the only Linux CI machine while Lenovo is off. A Linux-only build that truly must run there: `CARGO_BUILD_JOBS=8`, nothing else heavy at once (`e541b83`). |
+| **Dell** (64 threads · 125 GB · `/data` 6 TB) | Builds and tests (owner 2026-12-19 *"แก้กฎเลย ให้ Dell รันเทสได้"*: CI runs no tests since 2026-12-08, so Dell sat idle — measured 2026-12-19 00:03 ICT load 2.6–3.1 on 64 threads, 0 runner jobs, 78 GB RAM free, 4.8 TB free on `/data`). Worktrees in `/data/yuth/worktrees/<slug>`. `rust-project-backend` DB tests: `/data/yuth/worktrees/dell-db-test.sh <worker-id> <cargo args>`. |
 
 Folder layouts differ; never copy a path between machines. Studio: `~/108-Ting-Ecosystem/Commerce-Platform/pos108/{core,terminal}`, `JH-Platform/Api`, `parking/park108`. MacBook: `pos/`, `heros/`, `parking/`.
 
