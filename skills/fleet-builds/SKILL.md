@@ -156,7 +156,7 @@ _Moved verbatim from the global rules `CLAUDE.md` on 2026-11-27 to cut the per-s
 → skill **`fleet-builds`** (machine choice, `zsh -lc`, Lenovo `lenovo-run.sh`, park108 on the Mac mini, pinned Rust toolchain, sweeping `target/`, Dell `/data`, cleanup). Build machines: `FLEET.md` § Build machines. Headlines:
 - **Choose the machine by measurement** (`uptime`, `df -h`) · Dell, the Mac Studio and Lenovo are all build and test machines (owner 2026-12-19 *"แก้กฎเลย ให้ Dell รันเทสได้"*)
 - 🔴 **Review or test-writing runs only the tests the ticket names or the PR adds, by name** — never the crate suite or the workspace (owner 2026-10-18 *"ใส่ ทุกเลน"*)
-- 🔴 **On Dell, worktrees go to `/data/yuth/worktrees/<slug>`**, never `/home` · **never delete things on Dell yourself** — measure and report
+- 🔴 **On Dell, worktrees go to `/data/yuth/worktrees/<slug>`**, never `/home`
 - 🔴 **Fleet Rust toolchain is one pinned number** (`rust-toolchain.toml` + `dtolnay/rust-toolchain@<n>`, never `stable`) — the number is in `FLEET.md`
 - 🔴 **Whoever finishes a piece of work cleans up, and cleans the disk it used, before reporting done — never leave junk behind** (owner 2026-10-19 *"ใคร ทำงาน เสร็จต้องทำความสะอาดฮาร์ทดิส"* · restated 2026-11-10 *"ทำงานจบต้อง ทำความสะอาด งาน เสมอ ห้าม ทิ้ง ขยะไว้รก"*). This applies to every role: implementer, reviewer, controller, ticket writer, a one-off investigation, and an owner-direct task.
   - "Finished" = your last action on it: `pr_open` (keep only the worktree, for rework), verdict posted, ticket returned or blocked, investigation reported, PR merged or closed.
