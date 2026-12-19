@@ -216,6 +216,35 @@ Name it in the design and the PR. For a closed set, write it like this: `Seam: t
 - **Old copies are migrated now, as a wave.** When a helper or seam lands, Claude cuts one ticket per file for every counted copy and releases them together (skill `lane-controllers`), in the same round. In a repo at the 20-issue cap the wave is one ticket with a per-file checklist, or feature-branch function tickets (exempt from the cap).
 - The bar is the owner's: *"ไม่ขยะ ไม่ซับซ้อน"* (not junk, not complicated).
 
+## 6a. Front-end screens: the 15 micro-interactions
+
+Owner 2026-12-19, every front-end app (web, Flutter, desktop): *"สำรวจ แล้วมาปรับใช้งาน"* · *"ทำเป็นกฏการ การออกแบบ"*.
+**Why:** a screen whose buttons give no response looks broken ("กดแล้วเงียบ"), invites a second tap that sends twice, and lets staff delete by mistake. These 15 are the standard names to design and ask for them by.
+
+- **One shared widget per interaction in each app** (one way, CLAUDE.md § 🧹). Screens use it, never a hand-made copy. The app's design doc keeps a table: interaction → widget `file:line`.
+- **A UI ticket names the rows below that its screen needs**, and the widget for each. A row the app has no widget for yet ⇒ the widget is designed first (§1 UI row), then the screens.
+- **Adopting the standard in an app** = survey every screen against the table (§2), then a wave of per-screen tickets released together (§6), not a backlog.
+
+| # | Interaction | Required when |
+|---|---|---|
+| 1 | Press feedback | every tappable control shows its pressed and hover state |
+| 2 | Toggle | an on/off setting is a switch that takes effect at once |
+| 3 | Quantity stepper | a small whole-number count is entered with − / + beside the field |
+| 4 | Focus ring | desktop and web: every control shows keyboard focus |
+| 5 | Inline validation | a form field says what is wrong next to itself, on leaving the field and on submit, before any request |
+| 6 | Password strength meter | every field that sets a new password |
+| 7 | Loading button | every button that waits on a request shows a spinner and stays disabled until the answer (no double send) |
+| 8 | Skeleton loading | a list or card that loads shows placeholder shapes, not a blank or a lone spinner |
+| 9 | Optimistic UI | only small reversible changes (a toggle, mark as read): the screen changes at once and rolls back with a message on failure. Never money, never a delete |
+| 10 | Badge bump | a count badge animates when its number changes |
+| 11 | Copy feedback | every copy action shows "copied" |
+| 12 | Hold to confirm | an action that cannot be undone (delete, stop, reject, close with money): press and hold with visible progress. It replaces the yes/no dialog for that action |
+| 13 | Undo toast | an action that can be undone (remove from a list, archive): it runs at once and a toast offers Undo |
+| 14 | Swipe actions | touch lists only (mobile): row actions on swipe, each also reachable without a swipe |
+| 15 | Pull to refresh | touch lists only; desktop and web lists get a refresh button instead |
+
+Motion respects the platform's reduce-motion setting.
+
 ## 7. Hand-off: the design doc, the ticket, the PR
 
 **Design doc:** the work type, the survey with commands (§2), the UML (§3), the variant table and shape (§4), each seam's pattern (§5), alternatives, errors and test seams (§6), the helpers and where they live, and the migration wave for the old copies (tickets per file, released together).
@@ -242,6 +271,7 @@ Name it in the design and the PR. For a closed set, write it like this: `Seam: t
 - there is a reuse whose contract row differs, or a flag or `if` was added to an old object to make it fit;
 - there is a wrapper that only forwards, or an abstraction with one implementation and no `Fake` or test need;
 - an error crosses a seam as a string or as `anyhow`.
+- a new or changed screen lacks a §6a row it needs, or builds one by hand instead of using the app's shared widget.
 
 ## 9. A living skill: rethink it as AI improves
 
