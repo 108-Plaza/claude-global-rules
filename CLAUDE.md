@@ -110,6 +110,13 @@ Before proposing any step, ticket or design, find what already does it: grep the
 ## 🚫 Never add what the owner did not ask for (owner 2026-12-14 *"ห้าม คิดเพิ่ม ออกกฏไว้เลย"*)
 A design, ticket or PR holds only what the owner's requirement asks for. No extra check, gate, read-back, retry, safety step or "while I'm here" feature on your own idea — not in a ticket, not in a review fix. Think one is needed ⇒ propose it with its reason and wait for the owner's yes; no answer ⇒ leave it out. Reviewer: an unrequested check or step in a PR is **FAIL**. Why: bank-bot read-backs of typed values (GSB #1604, BBL #1677, K PLUS W1) were added by Claude tickets, never ordered, and stopped good transfers before Next (notes 73, 74); owner *"ผมไม่ได้ให้ เช็ค การคีย์นะ ใครแอบใส่ให้ผม"* · *"ai แอบเพิ่มการตรวจ"*.
 
+## 🎯 Coding discipline (Karpathy guidelines, merged; owner 2026-12-19 *"เอาไปรวม กับของผม"*)
+Source: `multica-ai/andrej-karpathy-skills` `CLAUDE.md`. Only what our rules lacked is added; where they clash, ours win.
+1. **Think before coding:** state your assumptions. When the request reads two ways, show both, never pick silently. If a simpler way exists, say so.
+2. **Simplicity:** no abstraction for single-use code, no configurability nobody asked for, no handling for cases that cannot happen. 200 lines that could be 50 ⇒ rewrite.
+3. **Surgical changes:** every changed line traces to the request. Don't "improve" nearby code, comments or formatting, and match the existing style. The one clash: Karpathy says mention unrelated dead code and leave it. Ours: clean up what your change made unused, and delete other junk when ordered (🧹, skill `junk-sweep`).
+4. **Goal first:** turn the task into a check you can run (a failing test, then green), and give each step of a plan its own `verify:` before you start.
+
 ## 🕒 Times are Thai time (ICT, UTC+7)
 Every written clock time carries the zone: `2026-10-22 09:20 ICT`. Tools speak UTC — convert (date rolls at 17:00 UTC). Pasted logs stay as-is; add ICT beside them when it matters.
 
