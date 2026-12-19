@@ -30,7 +30,7 @@ Evidence, jh-api `main` `3a0dc02` (re-run the command to check):
 - **Ticket authors** (Grok or Claude) copy the design's seam, pattern, helpers and reuse decision into each ticket (§7).
 - **Workers build exactly that.** They don't invent a seam, a pattern, a helper or a new copy. If the design doesn't fit the code, or a helper it needs is missing, they comment on the ticket and stop.
   - At the function level, every worker writes the ponytail way: reuse existing code, then the standard library, then an installed dependency, and only then new code; no wrappers, options or code "for later"; finish callers and tests.
-  - agy and MAI workers also load the ponytail skill itself (agy as a plugin, MAI from `~/.copilot/skills/` on the Studio; skill `queue-controller`).
+  - agy workers also load the ponytail skill itself, as a plugin (skill `queue-controller`).
   - Where function-level habits and the ticket's design differ, the design wins.
 - **Claude reviews against the design** (§8).
 
@@ -280,7 +280,7 @@ Every rule here is one of two kinds:
 - **About the code** (one core and one seam, the right shape, invalid states unrepresentable, the diagram matching the code, no copies). These hold whoever writes the code.
 - **About today's AI** (workers don't design, every seam is spelled out in the ticket, a Claude review on every PR, tickets cut to one function). These exist because today's worker models guess or drift when left to design.
 
-**Re-check the second kind** when the fleet moves to a new model (the agy model, MAI, Claude), and at least once a month:
+**Re-check the second kind** when the fleet moves to a new model (the agy model, Claude), and at least once a month:
 1. Re-run the reference cases below with the new model and without the rule, and compare the result with the rule on.
 2. If the model now gets it right without the rule, loosen the rule. Record what was measured and the commit in this section.
 3. If it still fails, keep the rule and add the failure as a new reference case.
