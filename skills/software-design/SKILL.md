@@ -218,8 +218,8 @@ Name it in the design and the PR. For a closed set, write it like this: `Seam: t
 
 ## 6a. Front-end screens: the 15 micro-interactions
 
-Owner 2026-12-19, every front-end app (web, Flutter, desktop): *"สำรวจ แล้วมาปรับใช้งาน"* · *"ทำเป็นกฏการ การออกแบบ"*.
-**Why:** a screen whose buttons give no response looks broken ("กดแล้วเงียบ"), invites a second tap that sends twice, and lets staff delete by mistake. These 15 are the standard names to design and ask for them by.
+Owner 2026-12-19, every front-end app (web, Flutter, desktop): *"สำรวจ แล้วมาปรับใช้งาน"* · *"ทำเป็นกฏการ การออกแบบ"* · *"ทำให้ คนใช้งานไม่หลง"*.
+**Why:** the user must never be lost: every action answers at once, says what happened, and can be undone or refuses to run by accident. A screen whose buttons give no response looks broken ("กดแล้วเงียบ"), invites a second tap that sends twice, and lets staff delete by mistake. These 15 are the standard names to design and ask for them by.
 
 - **One shared widget per interaction in each app** (one way, CLAUDE.md § 🧹). Screens use it, never a hand-made copy. The app's design doc keeps a table: interaction → widget `file:line`.
 - **A UI ticket names the rows below that its screen needs**, and the widget for each. A row the app has no widget for yet ⇒ the widget is designed first (§1 UI row), then the screens.
