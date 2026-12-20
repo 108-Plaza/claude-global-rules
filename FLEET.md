@@ -268,6 +268,11 @@ Not yet following the pin (measured 2026-10-17):
 | `pos/agent-queue` | no toolchain file |
 | CI | `@stable` in core/terminal/media; `@master` in `heros/api` |
 
+**Kani (proofs of pure functions): Dell only**, since 2026-12-20 (owner *"Kani install ดิ"* · *"ขาดอะไร ให้ติดตั้งได้"*). `kani-verifier` 0.68.0 in `~/.cargo/bin`, its files in `/data/yuth/.kani` (linked from `~/.kani`), its own toolchain `nightly-2026-08-21`; the default toolchain did not change.
+- Run: `cargo kani -p <crate> --harness <name>`. Build in a folder under `/data/yuth/worktrees`, never `/tmp` (mounted `noexec`).
+- Proofs go in `#[cfg(kani)] mod proofs`. The crate's `Cargo.toml` needs `[lints.rust] unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }`, or our `-D warnings` clippy refuses it.
+- Money is built from integer satang inside a proof (`let satang: u32 = kani::any()`), with a bound by `kani::assume`.
+
 ## Flutter toolchain
 
 measured: 2026-12-06 18:57 ICT. The owner, 2026-12-04: *"ให้มีอันเดียว"* · *"อัพเดทเป็น เวอร์ชั่น stable"*; 2026-12-06: *"อัพเดท flutter บน Dell เป็น 3.50.1"* · *"บันทึก FLEET.md ได้เลย"*.

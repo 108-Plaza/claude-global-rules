@@ -351,7 +351,7 @@ For a function that moves money, changes a status, queues or retries work, or sp
 
 1. **Contract before the body.** The doc comment says what the caller must guarantee (`REQUIRES:`) and what holds afterwards (`ENSURES:`). Put in the types whatever the types can hold (the table above), and write only the rest.
 2. **Answer two questions in the contract, with a test for each:** what is left if it stops half-way (error, panic, timeout, restart)? What happens if it is sent twice?
-3. **Every `ENSURES` has a test that goes red without it.** A pure function over a small domain is tested over all of it (every status, every `i16`); over a large one, at the limits (0, negative, maximum, one unit either side).
+3. **Every `ENSURES` has a test that goes red without it.** A pure function over a small domain is tested over all of it (every status, every `i16`); over a large one, at the limits (0, negative, maximum, one unit either side), or with a Kani proof for a pure rule about money or status (`FLEET.md` § Rust toolchain). A proof covers that one function only, so rule 2's tests stay.
 4. **No `unwrap`, `expect`, `panic!`, `unreachable!` or `todo!` in code that runs.** Return a `Result` with an error that names the case. Allowed: tests; start-up when the configuration is missing; `todo!` in a controller's skeleton on `feat/<x>`, never on main.
 5. **No `unsafe`** without the owner's yes and a `// SAFETY:` line.
 6. **Never loosen a contract, a type or a test to get to green.** Fix the logic. A contract that is itself wrong is changed by its designer, with the reason written down.
@@ -359,7 +359,7 @@ For a function that moves money, changes a status, queues or retries work, or sp
 New code and the lines a ticket touches only; no sweep of old code.
 
 **Why, measured 2026-12-20:** writing the contract of tg-bot#364 first showed a finished job could still be reported as "not done"; the review then found that a re-sent withdrawal could be cut twice on five webs. Both sit between two systems or at a stop half-way, which a proof of one function does not see, so rule 2 matters most.
-**Left out of that prompt, on purpose:** a contract comment on every function (rpb has ~3,450; most say nothing the types don't), `#[kani::proof]` (not installed on any machine checked, and it does not cover async, DB or HTTP code), and opening every chat reply with the contract.
+**Left out of that prompt, on purpose:** a contract comment on every function (rpb has ~3,450; most say nothing the types don't), `#[kani::proof]` on everything (it does not cover async, DB or HTTP code; installed on Dell the same day on the owner's order, for pure rules), and opening every chat reply with the contract.
 
 ## 🧺 At most 20 open issues — full rule
 
