@@ -116,6 +116,7 @@ Source: `multica-ai/andrej-karpathy-skills` `CLAUDE.md`. Only what our rules lac
 2. **Simplicity:** no abstraction for single-use code, no configurability nobody asked for, no handling for cases that cannot happen. 200 lines that could be 50 ⇒ rewrite.
 3. **Surgical changes:** every changed line traces to the request. Don't "improve" nearby code, comments or formatting, and match the existing style. The one clash: Karpathy says mention unrelated dead code and leave it. Ours: clean up what your change made unused, and delete other junk when ordered (🧹, skill `junk-sweep`).
 4. **Goal first:** turn the task into a check you can run (a failing test, then green), and give each step of a plan its own `verify:` before you start.
+5. **Rust, money or state functions: contract first** (owner 2026-12-20 *"ถ้าดูแล้วมันดีก็นำไปปรับใช้งาน"*): `REQUIRES`/`ENSURES` before the body, a test for "stopped half-way" and "sent twice", no `unwrap`/`panic!` in running code → skill `ticket-writing` § 📜.
 
 ## 🕒 Times are Thai time (ICT, UTC+7)
 Every written clock time carries the zone: `2026-10-22 09:20 ICT`. Tools speak UTC — convert (date rolls at 17:00 UTC). Pasted logs stay as-is; add ICT beside them when it matters.
