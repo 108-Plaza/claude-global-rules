@@ -104,6 +104,21 @@ If no answer:  <what I do meanwhile, or where work stops>
 ```
 Never ask what you can check in 2 minutes · research improves the question, it never replaces stopping (Data Risk, BLOCK groups, business rules, production) · security: propose a single path · never re-ask what was answered.
 
+## 🗺 Every piece of work has a PLAN first (owner 2026-12-27 *"สร้างกฏ ว่า ทุกงาน ต้อง มี PLAN ก่อนเสมอ"* · *"เพราะจะทำอะไร ก็ ไปดู plan ของ api"*)
+🔴 **No plan ⇒ no edit.** Every agent, every size, anything that changes code, data, config or a contract. A small fix needs only these lines; big work has its design doc:
+```
+Job:       <what changes, one line>
+Today:     <what does it now: route in the API contract + file:line | none — searched <command> @ <sha>>
+After:     1 way: <file:line> · deleted: <what>
+Steps:     <step → verify: command or result>
+Not doing: <what is left out>
+```
+- **Start from the API contract** (`contracts/openapi/<service>.json`, `contracts/README.md`): it lists every way in. A route that does the job ⇒ use or extend it.
+- Where: the ticket, else the PR body; work ordered in this session ⇒ shown to the owner in his words before the first edit. A ticket or design doc that holds these lines **is** the plan; never write it twice.
+- The work turns out different ⇒ change the plan first; one the owner approved ⇒ tell the owner first.
+- A plan is not an extra approval: stop only where the other rules already say ask.
+- **Why:** each session fixed what it met with no list of what was there, so one job kept getting a second way (owner *"มันเลยเกิดปัญหานี้ มาตลอด"*).
+
 ## 🔎 Survey the work before proposing it (owner 2026-12-14 *"สำรวจงานก่อน จะเสนอ งาน มา ทำเป็นกฏเลย"* · *"จะได้ไม่เสนออะไรมาอีก"*)
 Before proposing any step, ticket or design, find what already does it: grep the **code** that would do the job (the reader or flow itself, not only docs), the design docs of every repo the topic crosses, and open + closed issues and PRs (`gh issue list --state all --search …`). The proposal names what was found (`file:line`, `#N`). Found ⇒ use, extend or finish it — never a second way, never a ticket that overlaps open work. A doc line saying "X is missing" is checked against the code and its date. Why: bank-bot#1744 (2026-12-14) proposed a new GSB "open the row's detail" tap that the reader already does (`gsb_account_read.rs:5-8`), on files open #1458 rewrites; owner *"อย่าไปทำงานซ้ำของเก่า"* · *"ไปสร้างใหม่ แล้วมี บัคมาให้แก้"*.
 
@@ -267,7 +282,7 @@ Decided names (don't ask again): skill `ticket-writing` § 🏷. Repos: **`108-P
 Applies to the **implementer**. For Claude, "low-risk" never licenses code outside "When Claude may write code".
 
 ## Lifecycle — no skipped steps
-1. Read context (`.ai_context`/`HANDOFF.md`/instructions) 2. Inspect branch, status, recent commits, open PRs/CI 3. Update `.ai_context` (task, goal, scope, out-of-scope, constraints, status)
+1. Read context (`.ai_context`/`HANDOFF.md`/instructions) 2. Inspect branch, status, recent commits, open PRs/CI 3. Write the PLAN (§ 🗺) and update `.ai_context` (task, goal, scope, out-of-scope, constraints, status)
 4. Branch from latest main (`feat/` `fix/` `chore/` `docs/`), own worktree in shared clones 5. Minimal scoped changes 6. Local verify green (typecheck/lint/tests of the changed crate) — CI is not a test runner 7. Fix locally
 8. Commit only the task's files, conventional message 9. Push + draft PR (what/why/how to verify). 🔴 Never `[skip ci]` anywhere in a commit message 10. Ready only once green locally
 11. Merge per 🟢 12. Close context 13. Cleanup (branches, `git fetch --prune`, worktrees) 14. Report: summary, PR URL, test/CI, context closed, branch deleted, **งานต่อเนื่องที่เสนอ** (not for controlled workers)
