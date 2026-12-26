@@ -114,7 +114,7 @@ Steps:     <step → verify: command or result>
 Not doing: <what is left out>
 ```
 - **Start from the API contract** (`contracts/openapi/<service>.json`, `contracts/README.md`): it lists every way in. A route that does the job ⇒ use or extend it.
-- Where: the ticket, else the PR body; work ordered in this session ⇒ shown to the owner in his words before the first edit. A ticket or design doc that holds these lines **is** the plan; never write it twice.
+- Where: the ticket, else the PR body; work ordered in this session ⇒ shown to the owner in his words before the first edit. The design doc written before the work (§ 🧱), or a ticket, **is** the plan once it holds these lines; never write a second one (owner *"จริง ผมก็ให้ ทำเอกสารก่อน ทำงานนะ"* · *"แบบนี้ไม่เรียก PLAN หรือ"*). What those docs lacked was `Today`, filled from the contract.
 - The work turns out different ⇒ change the plan first; one the owner approved ⇒ tell the owner first.
 - A plan is not an extra approval: stop only where the other rules already say ask.
 - **Why:** each session fixed what it met with no list of what was there, so one job kept getting a second way (owner *"มันเลยเกิดปัญหานี้ มาตลอด"*).
