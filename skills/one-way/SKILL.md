@@ -86,7 +86,7 @@ move a balance      | SET balance           | src/wallet/move.rs=1
 ```
 - It fails when the write shows up in a new file, more times than listed, or no longer where listed.
 - Run it where a merge is blocked: the required CI check. It is a text search and takes about a second. A test that only runs on the author's machine is not enough.
-- See it go red once: add a second write, run it, take it out again.
+- See it go red once: add a second write, run it, take it out again. The script reads tracked files, so `git add` a new file first; untracked, it looks green.
 - A job that still has two ways is listed with both places and the words `TWO WAYS` in its job name, so it is not forgotten. No comment behind a line: it breaks the counts.
 - A way that was deleted and must not come back is listed with `none` in place of the counts.
 - After a change to the script run `scripts/one-way-check.test.sh`.
