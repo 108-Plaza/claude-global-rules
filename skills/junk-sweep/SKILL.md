@@ -51,6 +51,7 @@ jq -r '.duplicates[] | [.lines, .firstFile.name, .firstFile.start, .secondFile.n
 - **Skeleton:** read the body. A header saying `SKELETON` goes stale once bodies are filled (jh-api `ride_share_rule.rs` still says SKELETON with one `todo!` left in 255 lines). Count `todo!`/`UnimplementedError` per file.
 - **Ticket link:** a skeleton naming a ticket — read that ticket's state. Closed `not planned` or folded elsewhere ⇒ the skeleton is junk; the ticket that runs later adds what it needs (🧹).
 - **Test-only code:** production code used only by its own test is dead; delete both.
+- **Redundant tests:** run each test file alone with coverage and compare; rules and what to keep: skill `ticket-writing` § 🧪 *Tests belong to a behaviour*.
 - Name each finding with `file:line`, the command and the sha (skill `software-design` § 2). "Not found" holds only as far as you searched.
 
 ## 5. Act: delete vs reuse

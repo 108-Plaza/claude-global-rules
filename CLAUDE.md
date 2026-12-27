@@ -221,7 +221,8 @@ Search duplicates (`gh issue list --state all --search …`) → open it in the 
 | lanes and dispatch | **`queue-controller`** |
 
 - 🔴 No `ready` on a code ticket until its area has a merged class diagram from the lane's Claude controller · DB changes need a "data migration" section.
-- 🔴 Author writes failing tests first for `class:logic`/`guarded`; implementers never edit, delete or weaken them.
+- 🔴 Author writes failing tests first for `class:logic`/`guarded`; the implementer of that ticket never edits, deletes or weakens them.
+- 🔴 **Tests belong to a behaviour, not to a ticket** (owner 2026-12-27 *"ลบขยะออกให้หมด แล้วแก้กฎด้วย"* · *"16000 มันเยอะเกิด"*): add to the test file that already covers the screen or function; behaviour changed ⇒ its old tests are changed or deleted in the same PR; no test that repeats wording or source text; shared setup, never copied; before an app build run the affected tests only → skill `ticket-writing` § 🧪.
 - 🔴 `## File scope` = code block, one path per line, no directories with content — one bad line stops the repo dispatching.
 - 🔴 Verdict: line 1 `> reviewer: <kind>/<id>`, line 2 `> head: <sha>`, then a line starting `Verdict:`; new push ⇒ new verdict; no other line starts with `verdict`/`review`.
 - The reviewer is the ticket's opener (`> dispatched-by:`); others may claim it on the PR only if the opener is silent >60 min.

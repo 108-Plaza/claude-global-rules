@@ -102,7 +102,7 @@ Owner's order 2026-10-03 *"Make it a rule too; it may help other agents as well"
 
 - 🔴 **A diagram alone is not enough** — the diagram makes code land **in the right place** · the behaviour table and tests make it **mean the right thing**
 - **Procedure:** the ticket author branches from `origin/main` → commits failing tests (failing on wrong results, not on compile errors, where possible) → pushes →
-  the ticket names the branch + test names, and 🔴 **carries the machine-read line `Test branch: test/<n>` on a line of its own** (108-agent-queue reads it since #1095 and writes "branch from test/<n>" into the dispatch order; without it the order says "branch from main" and contradicts the ticket — happened to #1105/#1107 on 2026-10-21) · the implementer makes them pass and may add tests, but 🔴 **must not edit/delete/weaken the provided tests**
+  the ticket names the branch + test names, and 🔴 **carries the machine-read line `Test branch: test/<n>` on a line of its own** (108-agent-queue reads it since #1095 and writes "branch from test/<n>" into the dispatch order; without it the order says "branch from main" and contradicts the ticket — happened to #1105/#1107 on 2026-10-21) · the implementer makes them pass and may add tests, but 🔴 **must not edit/delete/weaken the tests provided for this ticket** (older tests: § Tests belong to a behaviour, below)
 - **Reviewer:** `git diff <test-commit>..<head> -- <test-file>` must not touch the provided tests · touched ⇒ **FAIL**
 - Dependency not landed yet (tests cannot compile yet) ⇒ write the tests once the dependency merges, **before** dispatching the ticket · a ticket with no behaviour to lock (pure file move · docs) ⇒ write in the ticket "no tests up front — intentional, because …"
 - ⚠️ **Cost:** the ticket author writes extra tests · wrongly written tests lead the implementer astray ⇒ up-front tests must pass review together with the ticket
@@ -114,6 +114,25 @@ Owner's order 2026-10-03 *"Make it a rule too; it may help other agents as well"
 Evidence 2026-10-03 `rust-project-backend#659`: the ticket named the file and function clearly and the code landed in the right place, but the implementer changed
 `AuthService::change_password` from `is_ok()` to `!= Verified::Yes` ⇒ a correct password with an old-style hash (`YesUpgrade`) could no longer be changed, while it reported
 "match the original behavior precisely" · every existing test stayed green because none covered that case, and every signature was right ⇒ **the diagram could not catch it**
+
+### 🔴 Tests belong to a behaviour, not to a ticket
+
+Owner 2026-12-27, when an app release ran 16,000 tests: *"มัน over ไปแล้ว"* · *"aiสร้าง งานขยะ แน่นอน"* · *"ลบขยะออกให้หมด แล้วแก้กฎด้วย"* · on copied test code: *"จัดการอันนี้ด้วย"*.
+
+**Why:** the rule above gave every ticket its own new test file that nobody could later edit or delete, so tests only grew. Measured on `108heros-flutter` `8f52358f3`: 487 test files on 1 Oct, 1,504 on 27 Dec; 445,000 lines of tests for 199,000 lines of app; one screen had 71 test files; 448 files were named after a ticket; 1,203 runs compared a translation file with the same words typed again.
+
+| Rule | Instead of |
+|---|---|
+| **Extend the test file that already covers the screen, function or route.** A new file only when none exists, named after what it tests | one file per ticket or per review round |
+| **The provided tests are fixed only for the ticket that brought them.** Once merged they belong to the repo: a later change of that behaviour changes or deletes them in the same PR, and the ticket names which | "never edit, delete or weaken" comments left in the file for ever |
+| **One test per behaviour.** Another language, width or variant only where the result really differs, and then the tightest case | the same case looped over languages × widths |
+| **No test that repeats its own input:** wording typed again, a constant, the text of a source file. One general check covers a whole catalogue (every language has every key and placeholder). A source check is allowed only as the one guard of a one-way job (`## One way`, Guard test) | a wording test per feature |
+| **Setup is shared:** fakes, sample rows and the "open this screen" helper live once in the repo's test helpers | a copy of another test file's setup |
+| **Code deleted ⇒ its tests, fixtures, pictures and translation keys go in the same PR** | tests that keep dead code alive |
+
+- **Reviewer:** a PR that breaks a row is a must-fix, usually the reviewer's own small fix (delete or move the test).
+- **Before an app build or release:** run the tests affected by what changed since the last release, not the whole suite.
+- **Finding what is already redundant:** run each test file alone with coverage; a file that runs no app code, or covers nothing the rest does not, is a candidate. Read it before deleting, and keep tests of money, safety, permission and sign-in even when their lines are covered elsewhere (skill `junk-sweep`).
 
 ## Entering the queue
 
