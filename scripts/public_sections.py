@@ -7,9 +7,9 @@
 import hashlib, io, re, sys
 
 MIRRORED = [
-    "# Division of Labour", "## 🟢 merge", "## 🔔", "## 🔬", "## ✍️", "## 🧾",
-    "## 📌", "## 🌱", "## 🧩", "## 🔁", "## 🔭", "## 📋", "## 🔢", "## 🔀",
-    "# Autonomous Execution Policy", "# Additional Global Rules", "# Context Handoff",
+    "# 🔴 Must never be missing", "# Who does what", "## When Claude may write code",
+    "## 🎛 Lanes and controllers", "# Working with the owner", "# Building",
+    "# Branch, review, merge, CI", "# Formats that machines read",
 ]
 
 def blocks(text):
