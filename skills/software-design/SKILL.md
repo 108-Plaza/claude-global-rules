@@ -206,14 +206,21 @@ Name it in the design and the PR. For a closed set, write it like this: `Seam: t
 - **Errors at the seam.** Each seam or public function names its error type: an enum of the crate or package's errors, mapped where a foreign error enters. No stringly errors. In Rust, `anyhow` stays at the application edge and never crosses a trait.
 - **Test seams.** Which pure functions are tested without I/O, which `Fake`s the tests use, and the up-front failing tests (§ 🧪).
 
+**Endpoints that are polled send only what changed** (owner 2026-09-15, every project):
+- The server keeps a version that only rises; the client sends its id and its cursor.
+- Unchanged ⇒ `304` or `{changed:false}`, answered in O(1). Changed ⇒ the diff and the new version. The client redraws only the diff.
+- Fix load with less work per request, not with longer timeouts or more machines.
+
 **Keep it simple:**
+- No setting nobody asked for, and no handling for a case that cannot happen.
+- Match the existing style. Don't improve nearby code, comments or formatting that the request does not touch.
 - Reuse only what keeps the same contract (§ 🔍): the matching rows go in the core, the differing rows in the seam. Never add a flag or an `if` to an old object to make it fit.
 - A pattern needs a reason that exists today: two variants now, or an outside engine to fake. Otherwise use a plain function. A Factory or Registry with one implementation is the smell.
 - Application code uses concrete types. Generics and traits belong only at a real seam.
 - One pattern per seam. No layer whose only job is to forward. Nothing kept "in case".
 - A deliberately simple choice with a known limit carries a comment: `shortcut: <limit>, upgrade when <condition>`. Then nobody rediscovers it as a defect.
 - One PR does one ticket: a worker deletes or changes code only inside its ticket's File scope, so every PR stays small to review and safe to merge in parallel.
-- **Old copies are migrated now, as a wave.** When a helper or seam lands, Claude cuts one ticket per file for every counted copy and releases them together (skill `lane-controllers`), in the same round. In a repo at the 20-issue cap the wave is one ticket with a per-file checklist, or feature-branch function tickets (exempt from the cap).
+- **Old copies are migrated now, as a wave.** When a helper or seam lands, Claude cuts one ticket per file for every counted copy and releases them together (skill `lane-controllers`), in the same round. In a repo at the 20-issue cap the wave is one ticket with a per-file checklist, or feature-branch function tickets (exempt from the cap). An old **way** (a route, form or job) is deleted once the new one has run live, and its ticket stays open until then (skill `one-way` § 4).
 - The bar is the owner's: *"ไม่ขยะ ไม่ซับซ้อน"* (not junk, not complicated).
 
 ## 6a. Front-end screens: the 15 micro-interactions
@@ -264,7 +271,7 @@ Motion respects the platform's reduce-motion setting.
 - The `Reuse:` section is present in one of its two forms, and its counts reproduce when the command is re-run.
 
 **Stage 2, quality.** FAIL, naming the `file:line`, when:
-- the PR adds a new copy of logic that already exists;
+- the PR adds a new copy of logic that already exists, or keeps an old way after the new one has run live;
 - a new branch on a variant sits outside its seam, or a `dyn` trait is placed over a closed set;
 - a decision sits in a handler or DB function instead of the rule or policy layer;
 - the seam's pattern is unnamed, or doesn't fit §4–5;

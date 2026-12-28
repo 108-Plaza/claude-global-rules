@@ -11,7 +11,7 @@ description: >-
 > Since step 4 (2026-10-19) this skill is the source of truth; `CLAUDE.md` keeps only a headline summary that points here. Edit the rule here, and the summary only if a headline changes.
 
 ## 🚫 The ticket author adds nothing the owner did not ask for (owner 2026-12-14 *"คน ออกใบต้องออกกฏ ไว้ ห้ามไปเติม"*)
-Every row of the behaviour table, every step and every check traces to the owner's requirement, quoted in the ticket. The author must not add a check, read-back, gate, retry, wait, fallback or extra feature of their own. One seems needed ⇒ ask the owner with its reason first (§ 🔬 format); no yes ⇒ it is not in the ticket. Implementers and reviewers hold the ticket to this: a row with no owner source is removed, not built. Why: the bank-bot form read-backs (GSB #1604, BBL #1677, K PLUS W1) were author additions; they stopped good transfers before Next (notes 73, 74) and the owner never asked for them (*"ผมไม่เคยสั่งให้ทำด้วย"*). Global rule: `CLAUDE.md` § 🚫.
+Every row of the behaviour table, every step and every check traces to the owner's requirement, quoted in the ticket. The author must not add a check, read-back, gate, retry, wait, fallback or extra feature of their own. One seems needed ⇒ ask the owner with its reason first (§ 🔬 format); no yes ⇒ it is not in the ticket. Implementers and reviewers hold the ticket to this: a row with no owner source is removed, not built. Why: the bank-bot form read-backs (GSB #1604, BBL #1677, K PLUS W1) were author additions; they stopped good transfers before Next (notes 73, 74) and the owner never asked for them (*"ผมไม่เคยสั่งให้ทำด้วย"*). Global rule: `CLAUDE.md` § B, line 4.
 
 ## 📋 Found work = open a ticket · don't take it yourself · review after it closes
 
@@ -158,11 +158,12 @@ The implementer reads only the ticket — not this conversation, not other repos
     Job:          <the one job, in one line>
     Ways today:   <N> — <file:line of each way, at sha>   (count with the command, write the command)
     Ways after:   1 — <file:line of the kept way>
-    Deleted:      <each way removed, file:line> — never "shared", never "aligned"
+    Deleted:      <each way removed, file:line, and when: in this PR, or once the new way has run live> — never "shared", never "aligned"
     Kept because: <it covers every case the others cover + the reason>
     Guard test:   <the test that goes red if a deleted way comes back>
     ```
     - 🔴 **`Ways after` > 1 ⇒ the ticket never goes `ready`.** One helper called from two routes is **two ways** (two channels), not one: the fix deletes a route, it does not share a builder behind both.
+    - The old way is deleted once the new one has run live; until then its entry point calls the new function, never a second body. 🔴 The ticket stays open until the old way is gone (skill `one-way` § 4).
     - Two ways that disagree ⇒ first ask **why both exist**; the answer is almost always "delete one". Making them equal is the symptom fix (🌱).
     - Deleting a way a client calls ⇒ the client ticket is written at the same time on the new contract (🤝), and the deploy order is stated.
     - Why: rpb#2207 (2026-12-09) was first written as "one builder used by login and get/info", which kept two channels; the owner rejected it three times in a row.
@@ -371,7 +372,7 @@ For a function that moves money, changes a status, queues or retries work, or sp
 1. **Contract before the body.** The doc comment says what the caller must guarantee (`REQUIRES:`) and what holds afterwards (`ENSURES:`). Put in the types whatever the types can hold (the table above), and write only the rest.
 2. **Answer two questions in the contract, with a test for each:** what is left if it stops half-way (error, panic, timeout, restart)? What happens if it is sent twice?
 3. **Every `ENSURES` has a test that goes red without it.** A pure function over a small domain is tested over all of it (every status, every `i16`); over a large one, at the limits (0, negative, maximum, one unit either side), or with a Kani proof for a pure rule about money or status (`FLEET.md` § Rust toolchain). A proof covers that one function only, so rule 2's tests stay.
-4. **No `unwrap`, `expect`, `panic!`, `unreachable!` or `todo!` in code that runs.** Return a `Result` with an error that names the case. Allowed: tests; start-up when the configuration is missing; `todo!` in a controller's skeleton on `feat/<x>`, never on main.
+4. **No `unwrap`, `expect`, `panic!`, `unreachable!` or `todo!` in code that runs.** Return a `Result` with an error that names the case. Allowed: tests; start-up when the configuration is missing; `todo!` in the skeleton on `feat/<x>`, never on main.
 5. **No `unsafe`** without the owner's yes and a `// SAFETY:` line.
 6. **Never loosen a contract, a type or a test to get to green.** Fix the logic. A contract that is itself wrong is changed by its designer, with the reason written down.
 
@@ -444,3 +445,9 @@ _Moved verbatim from the global rules `CLAUDE.md` on 2026-11-27; the headline st
 - **The `.108jobs.com` domain does not change** (other systems use its subdomains) except `auth.108heros.com`, which has already moved · moving more hosts must be additive:
   new one answers in parallel → ship the app → wait for people to update → old one answers 410 (**shutting the old host the same day = apps in users' hands die instantly**)
 - Mobile app bundle id is `com.plaza108.heros` on both iOS/Android (the old one is still left on test devices as another icon with the same name)
+
+**What breaks if a BLOCK group is changed** (the names are in `CLAUDE.md` § 🏷):
+1. Wire crypto keys ⇒ all chat becomes unreadable.
+2. Store identity ⇒ a different app in the store.
+3. Running objects ⇒ deploy cannot find them.
+4. Names outside the repo ⇒ comments and scripts point at nothing.

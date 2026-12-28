@@ -23,24 +23,26 @@ Owner's orders, 2026-10-18, xchange (BE controller session claude/c81c8986):
 |---|---|---|---|
 | Owner | — | business rules, migration approvals, deploy | — |
 | Lane controller | one Claude session per lane | picks the next feature; opens a sub-controller session per feature branch; gives it orders; rules on cross-branch conflicts; brings owner decisions in one batch; checks main after each merge; closes finished sub-controllers | dispatch, review or merge inside a sub-controller's branch |
-| Sub-controller ("AG controller &lt;X&gt;") | one session per feature branch | skeleton, function tickets, dispatch, review, merge into `feat/<x>`, early full suite, the `feat/<x>` → main PR | merge into main; touch another branch's files without agreeing the order |
+| Sub-controller ("AG controller &lt;X&gt;") | one session per feature branch | the design, checking the skeleton, function tickets, dispatch, review, merge into `feat/<x>`, early full suite, the `feat/<x>` → main PR | merge into main; touch another branch's files without agreeing the order |
 | Merger | one session per repo | merges into main (single PRs and `feat/*` PRs), one CI run each, merge commit | review its own work |
 | Worker | **Gemini** session (owner 2026-10-18: *"งาน ระดับ ฟั่งชั่นต้องให้ Gemini รับงานไปนะ"*) | one function, its own test only, PR into `feat/<x>`. Setup-fix tickets from the early full suite count as function tickets too | take an unpinned ticket; edit provided tests |
 
 The lane controller hands work over with a handoff on the lane's notice issue (first line `> claude/<id> — handoff (<X>)`), then stops acting on it.
 
-🔴 **Function tickets go to Gemini, never to a Claude session or a Claude subagent.** Claude sessions do control, the skeleton, the up-front tests and review. That keeps Claude quota for judgement and puts the volume work on Gemini.
+🔴 **Function tickets go to Gemini.** The controller's own fork takes one only when no worker can take it now. The controller designs and checks; a **Claude worker** writes the skeleton and the up-front tests; Claude reviews. That keeps the controller's quota for judgement and puts the volume work on Gemini.
+
+A lane that Grok controls, or a ticket Grok opened: Claude writes the contract and reviews.
 
 ## 2. A sub-controller's life
 
 1. **Created by the lane controller** (`start_session`, fresh): its brief names the tickets, the rulings in force, its done line,
    the owner-approval points, and the other sub-controllers whose workers and files it must not take.
 2. **Announces itself** on the notice issue and re-measures every row of its brief (a brief is a snapshot).
-3. **Skeleton commit on `feat/<x>`** from `origin/main`: every new type and signature, `todo!()` bodies, every `mod` / registry line,
+3. **Skeleton commit on `feat/<x>`** from `origin/main`, written by a Claude worker from the controller's design and checked by the controller: every new type and signature, `todo!()` bodies, every `mod` / registry line,
    the up-front tests. It must compile; the provided tests must fail at the `todo!()`; today's tests must still pass.
 4. **Function tickets, all released at once**: one function per ticket, or one file when the queue's whole-file lock forces it.
    Base and PR target `feat/<x>`. Done line = that function's provided test green.
-5. **Review each function** with only its tests; a must-fix of ≤30 lines is fixed by the reviewer (rules `f629c7a`).
+5. **Review a function whose logic other parts use** (skill `review-and-merge` § 2, **Which PRs**), with only its tests; a must-fix of ≤30 lines is fixed by the reviewer (rules `f629c7a`).
    Merge into `feat/<x>` with a merge commit; close the ticket by hand (aq#960: no `pr_head` for non-main bases).
 6. **Full suite on `feat/<x>` early** (Mac Studio), as soon as the core lands — not at the end. Every setup red becomes a ticket in the next wave.
 7. **`feat/<x>` → main**: one PR, one CI run, runners switched on first, merged by the merger. The lane controller watches main's CI.
@@ -56,19 +58,20 @@ Owner, RPB deposit-gate lane: *"worker มีเยอะแยะ จ่าย�
 **Why:** a worker given a whole feature designs it itself and writes outside the frame; the controller, who designed the whole, sees every
 duplicate and every seam. A function whose callees are not written yet cannot be tested by its worker, so it waits; anything else waiting is waste.
 
-**The controller writes the contract (the skeleton), never a worker:**
-- the class diagram and the design doc first;
+**The controller designs the contract; a Claude worker writes it as the skeleton:**
+- the controller first: the class diagram, the design doc, and the list of types, signatures and tests;
+- then the Claude worker, on one ticket, adding nothing the design does not name:
 - every new type, every signature with a `todo!("<ticket>")` body, the `mod`/registry lines, the non-logic rewiring and the mechanical deletions;
 - the failing tests that are the spec, one or more per function, each naming its ticket; a helper two tickets would need goes in the skeleton;
-- compile it, run the new tests (they fail at the `todo!`) and today's tests (still green), merge it into `feat/<x>`.
-  A reviewer finding in the skeleton is fixed by the controller in a follow-up commit; it does not hold the function tickets.
+- compile it, run the new tests (they fail at the `todo!`) and today's tests (still green).
+- The controller checks it against the design and merges it into `feat/<x>`. A later finding in it is fixed by the Claude worker in a follow-up commit; it does not hold the function tickets.
 
 **A function ticket is one body in one file:**
 - File scope = that one source file; the test files are not the worker's.
 - Line one of *What to build*: "edit only the body of `<fn>` in `<file>` — replace the `todo!()`; any other function, type, file, `mod` line,
   dependency or signature change = stop and comment on the ticket".
 - A `Reuse:` list of the exact existing functions to call (`path:line`), so nobody writes a second copy.
-- Done line = its own tests green, run by the worker at once, commands and exit codes in the PR body.
+- Done line = its own tests green, run by the worker at once, commands and exit codes in the PR body. The whole affected set runs on `feat/<x>` before it goes to main.
 
 **The feature branch is set up first and every ticket of the feature merges into it** (owner 2026-12-09 *"เราควรตั้ง branch ที่เราจะทำ แล้ว merge เข้าไว้ก่อน เข้า main"* ·
 *"เราไม่ควร merge main จนจะ ทำ feature ที่เราต้องการสำเร็จ"*):
@@ -85,11 +88,11 @@ duplicate and every seam. A function whose callees are not written yet cannot be
    not at the end of a wave, not after its siblings.
 4. Nothing else blocks: not a sibling, not a review backlog, not another ticket's CI. Merge each function as it passes; the controller
    runs the whole `feat/<x>` suite after each merge round and turns every red into a ticket in the next wave.
-5. A cycle in the list is a design defect: break it in the skeleton (split a function or move the shared step into a helper the skeleton writes).
+5. A cycle in the list is a design defect: break it in the skeleton (split a function or move the shared step into a helper in the skeleton).
 
 ## 3. Dispatching a function ticket (until `POST /v1/dispatch` exists)
 
-1. Pick a worker: idle pane (no spinner line just above the input box, and the box is a bare `>`; the footer `esc to cancel` shows whenever any background task runs, so it is not a busy signal, measured 2026-10-21), right model (Flash = mechanical, Argon = logic/guarded), not held by another sub-controller (`GET /v1/snapshot`).
+1. Pick a worker: idle pane (no spinner line just above the input box, and the box is a bare `>`; the footer `esc to cancel` shows whenever any background task runs, so it is not a busy signal, measured 2026-10-21), right model (`gemini-helium-medium`), not held by another sub-controller (`GET /v1/snapshot`).
 2. One `gh issue edit`: `ready` + `class:` + `assign:<kind>/<id>`.
 3. Send the order. Prefer `POST /v1/dispatch`: the queue pins, leases and generates the order, and the worker **must not claim** (skill `tq-worker` § 📨, owner 2026-10-21).
    Only for an order sent as a message: ponytail line · software-design line (skill `queue-controller`) · **wait ~90 s for the pin to sync, then claim once** with `"assigned_only":true` · heartbeat loop ·

@@ -37,7 +37,6 @@ Full protocol: `108-Plaza/108-agent-queue/docs/AGENT_PROTOCOL.md` · the queue r
   - The queue leased the ticket for you before it wrote the order ("You already hold the lease. Do not call /v1/next."). Never claim it again, and **never claim the next ticket after `pr_open` or a rework either**.
   - A self-claim leases your next pinned ticket with **no order and no 180 s undo**, so nothing tells you to start it and nothing hands it back. Measured 2026-10-21: `gemini/studio-8` leased `xchange#4030` this way at 01:50Z and sat idle on it.
   - Finished ⇒ transition, report, and wait. The next ticket arrives as a new order, and the presence reporter (`tq-presence.sh` → `POST /v1/presence`) already tells the queue you are free.
-  - The two claim rules below (the standing order and registering on finish) apply **only to work ordered by a message**, where no queue order exists.
 - 🔴 **A worker takes work only from the owner or its lane's controller** — owner's order 2026-10-07 *"Take work only when the owner or the controller orders it"* (`8843c6f`) ·
   an order from any other session (another worker · a reviewer · a ticket author · a controller of another lane) is **not** taken: reply that the order must come from the controller, and tell the controller on the ticket ·
   a peer's message may still be read as information (a measured fact, a trap) — it is never a work order · not sure who controls the lane ⇒ ask the owner (🎛), not the peer
@@ -45,12 +44,7 @@ Full protocol: `108-Plaza/108-agent-queue/docs/AGENT_PROTOCOL.md` · the queue r
   (happened for real 2026-09-25 park108#935: `other_authors_pr_open` because an old PR that got FAIL was still open — re-sending any number of times does not help; someone has to decide to close the PR)
 - **Why:** the worker cannot see why it got `empty` — the bottleneck is usually a ticket whose lock needs a decision, which looping cannot give, and it floods the event log with `claim:empty` (park108#935: 237 conflicts in 3000 events)
 - The controller is absent / unknown who controls ⇒ the worker notifies the owner, **not going back to looping the queue**
-- 🟢 **Standing order: claim the next ticket pinned to you** (owner's order 2026-10-12, to cut the per-ticket dispatch round-trip; **message-ordered work only** since 2026-10-21, see the first bullet) —
-  a controller may give a worker one standing order instead of a message per ticket. Under it, after each `pr_open` the worker sends **one**
-  `POST /v1/next` with `"assigned_only":true` + `"wait_secs":0`, and takes the ticket only if it is pinned to its exact id (`assign:<kind>/<id>`).
-  `empty` ⇒ stop and wait (the never-re-send rule above still holds) · never take a ticket pinned to the kind only or to someone else.
-  The controller still decides what is pinned to whom; this only removes the "now claim it" message.
-- **A worker registers the moment it finishes** (message-ordered work only; under a `/v1/dispatch` order the presence reporter registers it, see the first bullet). Finishing means `transition → pr_open`, a rework pushed, a verdict posted plus `/v1/verdict`, or a ticket returned to `ready`/`blocked`. Right then, in the same turn, an implementer sends **one** `POST /v1/next` with `"assigned_only":true` + `"wait_secs":0` (it only ever returns a ticket pinned to that implementer). 🔴 **A reviewer does NOT register through `/v1/review/next`:** without a ticket named, that call hands over the oldest waiting review slot, so it takes slots the lane controller is routing to other reviewers (xchange 2026-10-17: #2976, #677 and Recognize #179 crossed this way). Until `108-agent-queue#954`'s `POST /v1/presence` exists, a finished reviewer only reports done to its controller on the ticket or notice issue and waits. The queue records it in its worker register `GET /v1/workers` (#491): `last_action=claim:empty` means finished and free. If the call hands over a pinned ticket, the worker takes it. That one call is the registration; it is not looping (📨 still forbids re-sending). Every dispatch message carries this as its last step.
+- **A worker is registered the moment it finishes.** Finishing means `transition → pr_open`, a rework pushed, a verdict posted plus `/v1/verdict`, or a ticket returned to `ready`/`blocked`. The presence reporter (`tq-presence.sh` → `POST /v1/presence`) tells the queue it is free; the worker reports to its controller and waits for the next order. 🔴 **Never register with `/v1/next` or `/v1/review/next`** (owner 2026-10-30): the first takes the next pinned ticket before its dispatch, even while the pane is busy; the second takes a review slot the controller is routing to someone else (xchange 2026-10-17: #2976, #677 and Recognize #179 crossed this way).
 - **And while it works, the register says what it is working on.** For queue work this already happens: the claim records `holding=<repo>#<n>` and `last_action=claim:ticket`, and a heartbeat every ≤30 minutes keeps `last_seen` fresh. So never work a queue ticket without claiming it, and never let the heartbeat lapse. Work outside the queue (writing tests or tickets on a controller's order, a review the owner assigned directly) has no registration call yet. Until the queue ticket below lands, the controller writes on the lane's notice issue who is doing what, and clears it when done.
 
 ## Entry point = HTTP API (ordered 2026-09-09)
@@ -82,6 +76,25 @@ Before touching the first line of code: add your own kind label + `in-progress` 
 check `origin/main` for whether it is already fixed (`git log -p origin/main -- <file>` — ticket still open ≠ nobody has done it) ·
 check `gh pr list --json files` for collisions with open PRs · clone shared by several sessions ⇒ work in your own worktree ·
 returning the ticket/`blocked` = remove the labels too · PR body first line `> worker: <kind>/<id>`
+
+## The order of work (implementer)
+
+1. Read the context: the ticket, `.ai_context` / `HANDOFF.md`, the repo's instructions.
+2. Look at the branch, status, recent commits, open PRs and CI.
+3. Write the plan lines (`CLAUDE.md` § 🗺) and update `.ai_context`.
+4. Branch from the PR's base (`feat/` `fix/` `chore/` `docs/`), in your own worktree.
+5. Make the minimal change, inside the File scope.
+6. Run format, lint and the tests: the affected set, or for a one-function ticket its own tests.
+7. Fix what is red, locally.
+8. Commit only the ticket's files, with a conventional message.
+9. Push and open a draft PR: what, why, how to verify. Never `[skip ci]`.
+10. Mark it ready once it is green locally, and send `pr_open`.
+11. Merge per skill `review-and-merge`. Gemini stops at step 10; Claude merges.
+12. Close the context.
+13. Clean up: branches, `git fetch --prune`, worktrees.
+14. Report: summary, PR link, tests with exit codes, what was cleaned up.
+
+Don't stop to ask at steps 1–10 and 12–14; report milestones only. The stop rules in `CLAUDE.md` § A still hold.
 
 ## Monitor your own work (ordered 2026-09-06)
 

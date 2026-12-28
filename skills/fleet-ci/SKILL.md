@@ -123,18 +123,18 @@ gh api -X POST repos/108-Plaza/<repo>/actions/runs/<id>/cancel
   · this rule is the sweeper for what concurrency doesn't cover (other workflows · repos not yet fixed)
 - Single-queue repos ⇒ **merge one PR at a time and re-run only when the group is free** — re-running several at once = they fight over the waiting slot
 - 🔴 **The single waiting slot goes to the PR pushed most recently, not to the PR whose merge turn it is** (measured 2026-09-24 aq: the next PR got bumped ≥6 times in one day) ⇒
-  the owner chose option B: **a PR's full CI runs only on PRs labelled `ci:go`** · PRs without the label ⇒ the required check fails fast (not skipped) and sits in its own group
+  the owner chose option B: **a PR's required CI runs only on PRs labelled `ci:go`** · PRs without the label ⇒ the required check fails fast (not skipped) and sits in its own group
   · in use at `108-agent-queue` (#831 · PR 832 `a544b54`) · `jh-api` (#815 `5ba573e`) · `pos108-core` (#2273 · PR 2274 `de8c8c2` · 2026-09-26)
   — in these repos, **org-side** PRs without the label ⇒ `cargo check + test` is red at the step `Wait for merge turn (ci:go)` **on purpose, not broken code** ·
-  the check tests `github.repository` ⇒ PRs on the `yuthstyle88/*-dev` mirrors (outsiders can't add labels) get the full build/test as before ci:go (pos108-core #2277 · jh-api #946 · 108-agent-queue #893 · 2026-09-27 — all three ci:go repos covered) ·
+  the check tests `github.repository` ⇒ PRs on the `yuthstyle88/*-dev` mirrors (outsiders can't add labels) run it without the label (pos108-core #2277 · jh-api #946 · 108-agent-queue #893 · 2026-09-27 — all three ci:go repos covered) ·
   🔴 **Every repo, every heavy PR workflow** (owner 2026-11-21 *"ปรับการรัน ci เฉพาะ merge เข้า main พอ"* · *"เพราะมันรันมากไป"* · *"ปรับ ทุก repos"*):
-  a PR's build/test/lint/typecheck/e2e does real work **only at its merge turn (`ci:go`)**; every other PR push fails at `Wait for merge turn (ci:go)` in seconds ·
+  since 2026-12-08 PR CI is the format check only (§ 🖥 below), so `ci:go` gates the required check and any heavy job a repo has not removed yet: it does real work **only at the merge turn**; every other PR push fails at `Wait for merge turn (ci:go)` in seconds ·
   push to the default branch, dispatch, schedules and deploy workflows are unchanged · light gates (`issue-link`, `independent-review`, `hosted-runner-gate`, grep-only hygiene) stay ungated ·
-  a new repo or a new heavy workflow ships with the gate from its first commit; a heavy `pull_request` job without it = review **FAIL** ·
+  a new `pull_request` job that builds, lints or tests = review **FAIL** (§ 🖥) ·
   rolled out on 2026-11-21 to the org repos that lacked it, one PR per repo on branch `chore/ci-go-merge-turn` (measured that morning: only `108-agent-queue` · `jh-api` · `pos108-core` · `park108` had it; ~50 repos ran full CI on every push)
   · **Why:** CI ran on every push of every PR on the same few self-hosted machines, and each push threw the previous run away; one run at the head that merges (strict repos are up to date by then) is the one that counts
   · **When its turn comes:** the lane controller/reviewer adds `ci:go` (one PR at a time) **before** push/update-branch
-  ⇒ full run ⇒ verdict ⇒ merge ⇒ remove `ci:go` · FAIL ⇒ remove `ci:go` · the label must be in the payload when the event fires ⇒ adding it later and rerunning **does not see the label**
+  ⇒ run ⇒ verdict ⇒ merge ⇒ remove `ci:go` · FAIL ⇒ remove `ci:go` · the label must be in the payload when the event fires ⇒ adding it later and rerunning **does not see the label**
   · a PR that is not behind (update-branch unavailable) ⇒ the author pushes one empty commit after the label is added ·
   🔴 **update-branch = new head = new verdict + must win a slot again** ⇒ do not press it on a PR waiting for a slot without asking the lane controller (2026-09-26 PR 2268: two update-branches from an unidentified session ⇒ verdict re-bound 3 times)
 - ⚠️ Light gates queue behind `cargo` because they use the same runners (measured 04:56Z: 46 waiting · 29 light gates · 7 real builds) — separate runners for light gates require adding a label = owner's job
@@ -181,6 +181,7 @@ Owner's order 2026-10-20 (xchange, BE controller claude/a90ab16c) *"ตัวเ
 **1. The scope follows the change.**
 - A test run (on the author's machine) computes the **affected set**: the packages whose files changed, plus every package that depends on them (reverse dependencies from `cargo metadata`, or the JS/Dart workspace graph).
 - It tests only that set. A crate nothing touched runs no tests.
+- A one-function ticket into `feat/<x>` runs only its own tests; the whole affected set runs before `feat/<x>` goes to main (owner 2026-12-28).
 - 🔴 **Unknown means everything.** An unreadable diff, a metadata failure, or a change to the workflow, toolchain, lockfile or shared test fixtures runs the full suite. A plan that guesses "nothing affected" hides breaks.
 - The plan is a script with its own self-test, not inline YAML.
 
@@ -206,20 +207,21 @@ Owner's order 2026-09-21: *"Have the personal-side git deploy staging, and adjus
 | Side | repo | Lane it may push | Who works there |
 |---|---|---|---|
 | **personal** `yuthstyle88/<repo>-dev` | mirror of org | **`deploy/staging` only** | developers not in the org (no access to org repos) + work not yet reviewed |
-| **org** `108-Plaza/<repo>` | the real one | **`release/prod` only** | the agent fleet · all PRs/reviews/merges |
+| **org** `108-Plaza/<repo>` | the real one | **`release/prod`**, plus `deploy/staging` in the 4 repos below | the agent fleet · all PRs/reviews/merges |
 
-- 🔴 **Never push `release/prod` from the personal side and never push `deploy/staging` from the org side** — once lanes cross,
+- 🔴 **Never push `release/prod` from the personal side, nor `deploy/staging` from the org side outside the 4 repos below** — once lanes cross,
   nobody can say which commit the running thing came from
-- 🟡 **Exception — the org owns staging too in `jh-api` (owner 2026-11-18, `jh-api#1813`) and `pos108-core`/`pos108-orders`/`pos108-admin` (owner 2026-11-22 "Approve both", `pos108-core#2681`)**: their mirrors have Actions off, so `deploy/staging` there built nothing · the org's own `deploy/staging` → staging, the lane guard passes only the org, and staging deploys only on the owner's order (no auto-promotion) · every other repo keeps the rule below
-- 🔴 **org has no staging** — owner redefined 2026-09-25 *"The org deploys to prod; there is no staging"* (`2d1d59f`) ·
-  do not rely on "never push" alone (measured 09-25: `deploy/staging` on the org side still used in 7 repos, most recently core the same day) ⇒
+- 🟡 **The org owns staging in 4 repos: `jh-api` (owner 2026-11-18, `jh-api#1813`) and `pos108-core`/`pos108-orders`/`pos108-admin` (owner 2026-11-22 "Approve both", `pos108-core#2681`)**: their mirrors have Actions off, so `deploy/staging` there built nothing · the org's own `deploy/staging` → staging, the lane guard passes only the org, and staging deploys only on the owner's order (no auto-promotion) · every other repo keeps the rule below
+- 🔴 **Every other org repo has no staging lane**, and "never push" alone does not hold it ⇒
   workflows must decide the lane by the pair **(repository, branch)**, not by branch alone — one file for both sides
   (the bridge does **not** sync `.github/` · the mirror gets a manual copy from org per the section below ⇒ a guard in one file lets
   the same copy work on both sides · **after changing the org side, always open a PR copying it to the mirror too**, otherwise the mirror has no guard) · reference pattern `jh-api#830`:
-  a lane guard step in the first job allows only `108-Plaza/<repo>:release/prod` and `yuthstyle88/<repo>-dev:deploy/staging`;
+  a lane guard step in the first job allows only `108-Plaza/<repo>:release/prod` and `yuthstyle88/<repo>-dev:deploy/staging` (in the 4 repos: both lanes from the org, none from the mirror);
   everything else goes red before building + each deploy job checks `github.repository` · the org-side `deploy/staging` branch may be deleted
   once that repo has the guard (tag `backup/*` first if it has commits main doesn't have)
 - 🔴 **`deploy` can still be ordered only by the owner** (old rule unchanged) — this rule says *where to push*, not *when to push*
+
+- 🔴 **Deploy through helm, with the flag in `VERSIONING_STANDARD.md` § 4:** `helm upgrade <rel> <chart> --reset-then-reuse-values --set image.repository=… --set image.tag=sha-<short>`. Never `kubectl set image`.
 
 **Why the personal side gets a staging lane** (owner 2026-09-21): *"So developers on the personal side can deploy to Dell (staging)"* (`a55bf22`)
 — people outside the org cannot open PRs on the org side and cannot read org private repos (measured 2026-09-20: `koeylp` = `permission: none`

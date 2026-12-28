@@ -168,6 +168,13 @@ _Moved verbatim from the global rules `CLAUDE.md` on 2026-11-27 to cut the per-s
   - **Why:** 2026-10-19 Mac Studio reached 100% (9 GB free of 1.8 TB). Measured that day: `~/worktrees` held 420 GB and `target/` folders in leftover worktrees held ~520 GB. Clearing old worktrees brought free space to 512 GB. Details: skill `fleet-builds` § 🧹
 - 🔴 **Whoever merges or closes a PR removes its worktrees in the same turn** (owner 2026-10-19 *"ใครทำงาน merge แล้วต้อง ทำความสะอาด worktree ด้วย"*). That covers the merger's own machine and, where reachable, the worker's machine. Leave a folder only if a process is in it or it holds unpushed work, and say so on the PR. Reviewers delete their review worktree once the verdict is posted. Every dispatch order ends with "delete your worktree once your PR is merged or closed". Why the old rule failed: the worker must keep its worktree at `pr_open` (rework), the merge happens later in another session, and no step owned cleanup ⇒ Studio hit 100% on 2026-10-19 with ~520 GB in leftover worktrees. Details: skill `fleet-builds` § 🧹 Merged or closed
 
+## 🔴 Installing and tool versions
+
+- **Install nothing without the owner's permission** (owner 2026-12-04 *"เพิ่ม กฏ ห้าม install ใน ทุกเครื่อง"* · *"ถ้า ผมไม่อนุญาต"*): no SDK, toolchain, runtime, global package or app, and no second copy or clone of one that exists. **Why:** a second Flutter SDK cloned on the Studio (2026-12-03) split builds across two caches.
+  - Survey first: `which -a <tool>`, the versions, every copy on that machine, the runner tool caches. Reuse what is there; nothing fits ⇒ ask.
+  - Project dependencies inside a worktree (`pub get`, `npm ci`, `cargo fetch`) are not installs.
+- **A version that was raised is never lowered** (owner 2026-12-07 *"ออกกฏ ว่า มีการ ปรับ version แล้ว ห้าม ปรับกลับ"*): no older tag checked out inside an SDK, no `flutter downgrade`, no older pin. Code that fails on the new version is fixed in the code; a real need for an older one ⇒ ask the owner. **Why:** on 2026-12-07 the Studio's only Flutter was moved from 3.50.1 back to 3.44.0 and every Flutter build there broke until it was restored.
+
 ## Merged branches
 
 _Moved verbatim from the global rules `CLAUDE.md` on 2026-11-27 to cut the per-session load; the headline stays there._

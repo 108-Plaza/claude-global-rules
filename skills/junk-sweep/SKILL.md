@@ -8,7 +8,7 @@ description: >-
 
 Owner 2026-12-04 (HEROS session): *"ผมคาดว่า งานมีขยะ จำนวนมาก"* · *"งานประเภทเดียวแยกไปทำใหม่ ทั้งที เป็นงาน ลักษณะเดียวกัน"* ·
 *"มันควร reuse แต่กลับไปเขียนใหม่"* · *"ลบ โค้ด ที่ไม่จำเป็นออกให้หมด"* · *"แจ้งทุก เชสชั่น … ให้ เชวชั่นอื่น ทำเหมือนคุณ เพื่อกำจัด ขยะ"*.
-Builds on the global rule 🧹 *One way per job* (no skeletons, no "for a later ticket", delete the old way in the same PR) and skill `software-design` § 2 (survey with command + sha).
+Builds on the global rule 🧹 *One way per job* (no skeletons, no "for a later ticket", delete the old way once the new one has run live) and skill `software-design` § 2 (survey with command + sha).
 
 **Why:** every agent that reads junk spends tokens on it and may copy it. A copy is a future bug fixed in one place and missed in the other: jh-api has two trip transition tables (ride vs delivery) that already disagree, and one row-lock query written inline 31 times beside a helper used 5 times.
 
@@ -59,12 +59,12 @@ jq -r '.duplicates[] | [.lines, .firstFile.name, .firstFile.start, .secondFile.n
 | Finding | Action | Who |
 |---|---|---|
 | Pure dead code (orphan, unused, test-only, dead skeleton, backup) | **one deletion PR per repo**, compile/analyze/tests of the touched crate or package green | Claude when the owner ordered the sweep; otherwise a `class:mechanical` ticket |
-| Second way of one job | delete the unused way in the PR that lands the kept way; if both are live, a design + ticket | Claude designs; worker builds |
+| Second way of one job | delete it once the kept way has run live; until then its entry point calls the kept function and the ticket stays open (skill `one-way` § 4). Two bodies today ⇒ a design + ticket | Claude designs; worker builds |
 | Duplicate implementations | design the one home (helper, seam, package) per skill `software-design`, then a migration wave: one ticket per file, or one checklist ticket where the repo is at the 20-issue cap | Claude designs; workers build |
 | Vendored copy of another repo | switch imports to the package, then delete the copy in the same PR; diff the files that differ first — they are local edits that must move upstream | ticket |
 | Anything touching the 4 BLOCK groups, migrations, `DO_NOT_TOUCH` areas | stop and ask the owner | owner |
 
-Never delete in a primary clone; use a worktree from `origin/<default>`. A deletion PR still needs an independent review and green CI (skill `review-and-merge`).
+Never delete in a primary clone; use a worktree from `origin/<default>`. A deletion PR needs green CI, and a review when it touches logic other parts use (skill `review-and-merge` § 2).
 
 ## 6. Report
 

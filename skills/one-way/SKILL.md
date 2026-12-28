@@ -68,6 +68,8 @@ Work on a fresh `origin/<default branch>` and write down the sha. Read earlier s
 | Looks alike, another job | leave it, and write why, so nobody reports it again |
 
 - Never delete a working way before the new one has run live. Until then the old entry point calls the new function; there are never two bodies.
+- The ticket stays open until the old way is gone. "Later" without that open ticket is not allowed.
+- Reviewer: a second body, or an old way kept after the new one has run live, is **FAIL**.
 - Merging never changes what the user sees unless the owner said so. List the kept behaviour, one row per caller, and give each row a test.
 - Deleting something other people may call, or changing a rule, needs the owner's yes.
 

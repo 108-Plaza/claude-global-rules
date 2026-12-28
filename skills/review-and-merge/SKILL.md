@@ -15,14 +15,14 @@ description: >-
 Owner's order 2026-09-10 *"Normally I have you review, then merge once CI is green"* (`f440019`) (permanent rule, every repo)
 
 **All three met = merge immediately, no approval needed, do not stop to ask:**
-1. A `PASS` / `PASS + follow-up` verdict from **a session that did not write the PR** has been posted on the PR — only for a PR that needs review (§ 2 **Which PRs**); a PR that needs none skips this condition
+1. A `PASS` / `PASS + follow-up` verdict from **an independent reviewer** (§ 2 **Who counts as independent**) has been posted on the PR — only for a PR that needs review (§ 2 **Which PRs**); a PR that needs none skips this condition
    (`> reviewer:` + `> head:` matching the current head · acceptance criteria checked one by one · verify run by the reviewer)
 2. All required checks are green at the current head (`gh pr checks --required`) and `mergeStateStatus = CLEAN`
    — **or `UNSTABLE` caused purely by non-required (advisory) jobs** that are still pending/red: merge right away, no need to ask
    (owner's order 2026-09-27 *"Yes, make it a permanent rule"* (`ec0025c`) · reason: the advisory Windows tests of `pos108-terminal` have a single machine and sit queued for hours ·
    non-required `lenovo-org-ci-*` jobs go red because of the machine) · you must first prove that **every required check is green** and that the pending/red ones are **not in the required list**:
    `gh api repos/<slug>/branches/<default>/protection --jq '.required_status_checks.contexts'` · `BLOCKED` still must not be merged, as before
-3. `git merge-base --is-ancestor origin/main <head>` passes — **`strict` differs per repo; never guess, check first:**
+3. `git merge-base --is-ancestor origin/<base> <head>` passes, where `<base>` is the PR's own base: `main`, or `feat/<x>` for a feature ticket (never merge main into a feature branch to satisfy it) — **`strict` differs per repo; never guess, check first:**
    `gh api repos/<slug>/branches/main/protection --jq .required_status_checks.strict`
    - `false` ⇒ GitHub **allows merging a PR that was green on an old base**, and main can go red ⇒ this check is the only guard
    - `true` ⇒ GitHub **enforces it already** (old base = `BEHIND`, cannot merge) ⇒ `update-branch` creates a new head ⇒ **a new verdict is required at that head**
@@ -50,7 +50,7 @@ Owner's order 2026-09-10 *"Normally I have you review, then merge once CI is gre
    - 🟢 **Batch merge: one CI run on the combined head decides for every PR in it.** Owner's order 2026-10-16 *"Can you gather them and run CI once together? It's incremental work running over and over; let the last CI run decide"* (`5a71961`) · *"No need to wait"* (`5a71961`)
      **Who:** the lane controller or a merger it names · one batch per repo at a time, so two batches never race on main ·
      **Build:** branch `batch/merge-<UTC>` from `origin/main` → `git merge --no-ff` each PR head in stack order (a base PR before the PRs stacked on it) → a PR that conflicts leaves this batch → push and open a PR, so the required checks run **once** on the batch head ·
-     **Entry per PR:** condition 1 holds — a PASS from a session that did not write it, with nothing under "Must fix before merge"; that PASS binds to the head that went into the batch ·
+     **Entry per PR:** condition 1 holds — a PASS from an independent reviewer, with nothing under "Must fix before merge"; that PASS binds to the head that went into the batch ·
      **What it allows:** green required checks on the batch head stand in for conditions 2 and 3 for **every** PR in it — no per-PR update-branch, run or re-bind ·
      🔴 **merge the batch PR with a merge commit, never squash**, so each PR head becomes an ancestor of main and GitHub marks every PR merged and closes its `Fixes #` ·
      **Red batch:** bisect by halves, then quarters, to find the PR that breaks it; send that one to rework and re-batch the rest · **never merge a red batch** ·
@@ -68,16 +68,24 @@ Owner's order 2026-09-10 *"Normally I have you review, then merge once CI is gre
 otherwise the PR sits · 🔴 **right after `gh pr merge` (or closing a PR unmerged), remove that PR's worktrees in the same turn**: your machine, and the worker's where you can reach it. Skip a folder a process is in or one holding unpushed work, and say so on the PR (owner 2026-10-19; skill `fleet-builds` § 🧹 Merged or closed) · reviewers delete their own review worktree once the verdict is posted · `tq report` is a read-only report (the `--apply` text in `--help` is stale) ·
 the old cron on Dell is backed up at `~/108mon/crontab.backup.20260915-tqtrain.txt`
 
+### Rebasing and resolving a conflict
+
+- Before touching a conflicted file, read what the other side did: `git log -p <merge-base>..origin/<base> -- <file>`. Never take one side wholesale.
+- After a rebase the old results are void: rerun your own tests **and** the tests of the change you merged with.
+
 ## 2. Review — ticket closed / `pr_open` = start reviewing
 
 "The implementer closed the ticket" and "CI is green" **are not evidence of quality** · no permission needed before reviewing
 
-**Which PRs:** only a PR whose change affects logic other parts use (owner 2026-12-17 *"การ รีวิว คือมีการแก้ ไขที่มันกระทบ ส่วนอื่นมันถึงต้องรีวิว"* · *"เช่นแก้ ไม่มีผลกระทบ logic เลยไม่ต้องรีวิว"*). Docs, comments, step/data rows, tests and a fix confined to one flow need no review: the author runs the affected tests, writes in the PR body what other parts it touches (none) and how that was checked, and merges with merge conditions 2 and 3 (condition 1 does not apply). Unsure whether other parts are affected ⇒ review.
+**Which PRs:** only a PR whose change affects logic other parts use (owner 2026-12-17 *"การ รีวิว คือมีการแก้ ไขที่มันกระทบ ส่วนอื่นมันถึงต้องรีวิว"* · *"เช่นแก้ ไม่มีผลกระทบ logic เลยไม่ต้องรีวิว"*). Docs, comments, step/data rows, tests and a fix confined to one flow need no review: the author runs the affected tests, writes in the PR body what other parts it touches (none) and how that was checked. It merges on conditions 2 and 3 (condition 1 does not apply): a Claude author merges it, and Claude merges it for a Gemini author. Gemini never merges. Unsure whether other parts are affected ⇒ review.
+
+**Who counts as independent** (owner 2026-12-28): a session that did not write the change, or a **fresh subagent** that did not write it and does not carry the author's reasoning, in every lane. Never a fork: it carries the author's conversation. Two exceptions need a separate session: AccountZing `feat/*` → main, and `108-Plaza/CCTV-Platform`.
 
 **Who reviews:** Claude reviews (owner 2026-11-10 *"งานรีวิว ให้ claude เป็นคนทำ"*). Grok (`grokbot/*`) writes tickets and does not review (the 2026-11-07 permission for Grok to take review slots is cancelled). **which session = the session that opened the ticket** (`> dispatched-by:`) — other sessions may add comments but **must not issue their own `Verdict:`**
 (incident `pos108-store#256`: two sessions issued FAIL → PASS → FAIL within 3 minutes)
 - Ticket opener is dead / silent more than 60 minutes after `pr_open` / ticket has no `dispatched-by` / the ticket opener wrote the PR itself (cannot review its own work) ⇒ another session may take over, but must **first post a claim comment on the PR**
   (`reviewing as <worker> — ticket opener silent N minutes`) and wait ≥1 minute · someone already claimed = add comments instead
+- Ticket opened by Grok, or in a lane Grok controls ⇒ Claude writes the contract and reviews; the first Claude session that claims it on the PR takes it
 - Tickets that Gemini put into the queue ⇒ `dispatched-by` = the Claude that told them to open it · none = the first Claude session that sees it takes it
 - 🔴 Conflicting verdicts must not be left hanging — the ticket opener summarises in the thread which one stands and why
 - The owner directly assigns a session to review a ticket = do as told
@@ -102,7 +110,7 @@ the old cron on Dell is backed up at `~/108mon/crontab.backup.20260915-tqtrain.t
 - **Do:** commit the fix on the PR branch yourself (message `fix(review): <what>`), re-run verify, then post the verdict at the new head. List the fix commit in the verdict under `Reviewer fix:` with what it changed and why.
 - **Why:** a send-back costs a rework round: a message, the worker re-reading the ticket and PR, a push, a fresh CI run and a second review, for a few lines. That is where the quota and the time go.
 - **Still send back (FAIL):** more than 30 lines · a fix outside the File scope · a design or business-rule question · anything that would edit, delete or weaken the tests the ticket author provided (🧪) · migrations, the 4 BLOCK groups and other must-ask items, which still go to the owner.
-- **No second review for the fix** (owner, same day: *"ไม่ต้องส่งรีวิว ให้ รัน เทส ให้ผ่าน พอ"*): the fix needs only the tests green, locally and in CI. A PASS that contains a reviewer fix of ≤30 lines satisfies condition 1 of 🟢 merge. Anything larger is the reviewer's own work and needs another session's PASS.
+- **No second review for the fix** (owner, same day: *"ไม่ต้องส่งรีวิว ให้ รัน เทส ให้ผ่าน พอ"*): the fix needs only the tests green, locally and in CI. A PASS that contains a reviewer fix of ≤30 lines satisfies condition 1 of 🟢 merge. Anything larger is the reviewer's own work and needs another independent reviewer's PASS.
 
 | Check | What happens if it slips |
 |---|---|
@@ -112,10 +120,10 @@ the old cron on Dell is backed up at `~/108mon/crontab.backup.20260915-tqtrain.t
 | Touches the DB ⇒ has the "data migration" section with all 4 items (see 📐 Class diagram before code, always) | Existing rows break at deploy with nobody having thought of them |
 | Touches files outside the **file scope**? | Silently regresses other streams' work |
 | Really wired up, or just the pieces written? | mutation test on the wiring, not just on the pieces |
-| `git merge-base --is-ancestor origin/main <head>` | Green on an old base, merged, then main goes red |
-| 🔴 `## Tests run` covers the **affected set**: every changed crate/package **plus every one that depends on it** (`cargo metadata` reverse deps, the JS/Dart workspace graph), DB tests run with the DB set (owner 2026-12-11) | **FAIL.** A shared-crate change leaves its users' tests red on main and nobody sees it, because CI runs no tests (rpb#2237 → 6 tests red on main, rpb#2259) |
+| `git merge-base --is-ancestor origin/<base> <head>`, the PR's own base | Green on an old base, merged, then main goes red |
+| 🔴 `## Tests run` covers the **affected set**: every changed crate/package **plus every one that depends on it** (`cargo metadata` reverse deps, the JS/Dart workspace graph), DB tests run with the DB set (owner 2026-12-11). A one-function ticket into `feat/<x>` shows only its own tests; the affected set is due on the `feat/<x>` → main PR | **FAIL.** A shared-crate change leaves its users' tests red on main and nobody sees it, because CI runs no tests (rpb#2237 → 6 tests red on main, rpb#2259) |
 | Fixed at the **root cause**? | No `stopgap` + root-cause ticket = **FAIL** |
-| 🔴 **One way:** count it yourself on the PR head — for the job the PR touches, how many routes answer it, how many places build its answer struct, write its state change, or call its outbound endpoint (`git grep` the struct, the SQL `UPDATE … SET <col>`, the path) | **FAIL** if the count is above 1 after the PR, if the PR shares a helper between two routes instead of deleting one (two channels = two ways), if the ticket has no `## One way` section (skill `ticket-writing` part 11), or if no test goes red when a deleted way comes back. Owner 2026-12-09 *"ผมกำชับตลอดอย่าไปสร้างหลายทาง"* |
+| 🔴 **One way:** count it yourself on the PR head — for the job the PR touches, how many routes answer it, how many places build its answer struct, write its state change, or call its outbound endpoint (`git grep` the struct, the SQL `UPDATE … SET <col>`, the path) | **FAIL** if a second body does the job, if an old way is still there after the new one has run live, if an old entry point remains and no open ticket names its deletion, if two routes sharing a helper is meant as the end state (two channels = two ways), if the ticket has no `## One way` section (skill `ticket-writing` part 11), or if no test goes red when a deleted way comes back. Owner 2026-12-09 *"ผมกำชับตลอดอย่าไปสร้างหลายทาง"* |
 | **Reuse:** the PR calls an existing object, flow or function from a new place, or copies or trims an existing flow into a new one (skill `ticket-writing` § 🔍) | **FAIL** if there is no `Reuse:` section with the table, a row differs and it is still reused as it is, or the PR adds a flag, parameter or `if` to the reused object to make it fit. The new caller needs its own tests, which must go red when the wrong object is used. Check the table yourself against the code, especially start state, end state and side effects. Never take the PR's word for it |
 | Rust: new code adds a `_ =>` on our own enum, a bare `i64`/`Uuid` for money or an id in a new signature? (skill `ticket-writing` § 🦀) | a new variant or a swapped argument compiles and ships · must fix, usually a reviewer small fix ≤30 lines · existing code the PR does not touch is out of scope |
 | Rust: a new or changed function that moves money, changes a status or retries has its contract, with a test for "stopped half-way" and "sent twice"; no `unwrap`/`expect`/`panic!` added to running code (skill `ticket-writing` § 📜) | **FAIL**: money moves twice or a job ends in silence |
