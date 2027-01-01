@@ -207,16 +207,16 @@ Owner's order 2026-09-21: *"Have the personal-side git deploy staging, and adjus
 | Side | repo | Lane it may push | Who works there |
 |---|---|---|---|
 | **personal** `yuthstyle88/<repo>-dev` | mirror of org | **`deploy/staging` only** | developers not in the org (no access to org repos) + work not yet reviewed |
-| **org** `108-Plaza/<repo>` | the real one | **`release/prod`**, plus `deploy/staging` in the 4 repos below | the agent fleet · all PRs/reviews/merges |
+| **org** `108-Plaza/<repo>` | the real one | **`release/prod`**, plus `deploy/staging` in the 7 repos below | the agent fleet · all PRs/reviews/merges |
 
-- 🔴 **Never push `release/prod` from the personal side, nor `deploy/staging` from the org side outside the 4 repos below** — once lanes cross,
+- 🔴 **Never push `release/prod` from the personal side, nor `deploy/staging` from the org side outside the 7 repos below** — once lanes cross,
   nobody can say which commit the running thing came from
-- 🟡 **The org owns staging in 4 repos: `jh-api` (owner 2026-11-18, `jh-api#1813`) and `pos108-core`/`pos108-orders`/`pos108-admin` (owner 2026-11-22 "Approve both", `pos108-core#2681`)**: their mirrors have Actions off, so `deploy/staging` there built nothing · the org's own `deploy/staging` → staging, the lane guard passes only the org, and staging deploys only on the owner's order (no auto-promotion) · every other repo keeps the rule below
+- 🟡 **The org owns staging in 7 repos: `jh-api` (owner 2026-11-18, `jh-api#1813`), `pos108-core`/`pos108-orders`/`pos108-admin` (owner 2026-11-22 "Approve both", `pos108-core#2681`) and `Livechat-Platform`/`108jobs-web`/`108heros-web` (owner 2027-01-01 "แก้ให้ ตรงกัน")**: their mirrors have Actions off, so `deploy/staging` there built nothing · the org's own `deploy/staging` → staging, the lane guard passes only the org, and staging deploys only on the owner's order (no auto-promotion) · every other repo keeps the rule below
 - 🔴 **Every other org repo has no staging lane**, and "never push" alone does not hold it ⇒
   workflows must decide the lane by the pair **(repository, branch)**, not by branch alone — one file for both sides
   (the bridge does **not** sync `.github/` · the mirror gets a manual copy from org per the section below ⇒ a guard in one file lets
   the same copy work on both sides · **after changing the org side, always open a PR copying it to the mirror too**, otherwise the mirror has no guard) · reference pattern `jh-api#830`:
-  a lane guard step in the first job allows only `108-Plaza/<repo>:release/prod` and `yuthstyle88/<repo>-dev:deploy/staging` (in the 4 repos: both lanes from the org, none from the mirror);
+  a lane guard step in the first job allows only `108-Plaza/<repo>:release/prod` and `yuthstyle88/<repo>-dev:deploy/staging` (in the 7 repos: both lanes from the org, none from the mirror, and no workflow copy is made there);
   everything else goes red before building + each deploy job checks `github.repository` · the org-side `deploy/staging` branch may be deleted
   once that repo has the guard (tag `backup/*` first if it has commits main doesn't have)
 - 🔴 **`deploy` can still be ordered only by the owner** (old rule unchanged) — this rule says *where to push*, not *when to push*
